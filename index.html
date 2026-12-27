@@ -69,7 +69,7 @@ h1{font-size:clamp(32px,5.4vw,50px)}
 .top .ck{color:#fff;font-size:16px;margin-top:12px}
 @media(max-width:760px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.f .r{grid-column:1/-1}}
 </style>
-<header class="top"><div class="tb"><div class="w me-bar"><span class="logo" role="img" aria-label="Epsilon"></span><span class="wh"><span id="lw"></span><button type="button" id="lo">Log out</button></span><nav><button id="nFind" data-v="find">Find people</button><button id="nMessages" data-v="messages">Messages</button><button id="nProfile" data-v="profile">My profile</button></nav></div></div><div class="w">
+<header class="top"><div class="tb"><div class="w me-bar"><span class="logo" role="img" aria-label="Epsilon"></span><span class="wh"><span id="lw"></span><button type="button" id="lo">Log out</button></span><nav><button id="nFind" data-v="find">Find people</button><button id="nProfile" data-v="profile">My profile</button></nav></div></div><div class="w">
 <div id="hFind"><div class="sg"><button type="button" data-v="find" aria-pressed=true>Founders</button><button type="button" data-v="advisors" aria-pressed=false>Advisors</button></div><h1>Find your co-founder</h1>
 <p>Everyone from Epsilon, in one place.</p>
 <div class="f">
@@ -85,7 +85,7 @@ h1{font-size:clamp(32px,5.4vw,50px)}
 <div id="hAddadvisor" hidden><h1 id="aT">Add an advisor</h1><p>For the Epsilon team. In the finished app, only they could add or change advisors.</p></div>
 <div id="hMessages" hidden><h1>Messages</h1><p>Write to another founder without needing their phone number. In this prototype, messages are saved here but not delivered.</p></div>
 <div id="hReminder" hidden><h1>The six-month check</h1><p>A preview of the message founders would get. Nothing is sent from this prototype.</p></div>
-<div id="hProfile" hidden><h1 id="hT">My profile</h1><p>You decide what other founders see.</p></div>
+<div id="hProfile" hidden><h1 id="hT">My profile</h1><p>Fill this in and send it for approval. Your card appears in the directory once it’s approved.</p></div>
 </div></header>
 <style>
 main section{scroll-margin-top:800px}
@@ -138,7 +138,7 @@ footer{border-top:1.5px solid var(--line);padding-block:20px 40px;font-size:14px
 <section id="profile" hidden><form class="pf" id="pf">
 <input type="hidden" id="who" value="new">
 <fieldset><legend>About me</legend>
-<div class="up"><span id="pp"></span><div><label class="btn" for="pf1" id="pfl">Upload a picture</label><input type="file" id="pf1" accept="image/*" class="vh"><button type="button" class="btn" id="prm" hidden>Remove</button><p class="note" id="pm1" role="status"></p></div></div>
+<div class="up"><span id="pp"></span><div><p class="note">To add or change your picture, attach it to the email.</p><span hidden><label class="btn" for="pf1" id="pfl">Upload a picture</label><input type="file" id="pf1" accept="image/*" class="vh"><button type="button" class="btn" id="prm" hidden>Remove</button></span><p class="note" id="pm1" role="status"></p></div></div>
 <label>Name<input id="pn" maxlength="60" autocomplete="off" placeholder="Your full name"></label>
 <div id="ex" hidden><p class="note" id="exn"></p><button class="btn" type="button" id="exb">Use my existing details</button></div>
 <label>Cohort number<select id="pc"></select></label>
@@ -158,13 +158,13 @@ footer{border-top:1.5px solid var(--line);padding-block:20px 40px;font-size:14px
 <label>LinkedIn link<input id="li" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/..." autocomplete="off"></label>
 <label>WhatsApp number<input id="wn1" type="tel" maxlength="20" autocomplete="off"></label>
 <label>Email<input id="em" type="email" maxlength="100" autocomplete="off"></label>
-<p class="note">Whatever you add here shows on your card. Leave a box empty if you’d rather not share it.</p></fieldset>
+<p class="note">Only add what you’re happy for other approved members to see. Leave a box empty if you’d rather not share it.</p></fieldset>
 <fieldset><legend>Who can see my profile</legend><label>My profile<select id="pv"><option value="1">Show it to other founders</option><option value="0">Hide it</option></select></label></fieldset>
 <p id="ok" role="status" class="l"></p>
 <div class="act" style="margin:0"><button class="btn p" id="sv">Save my profile</button><button class="btn" type="button" id="rst">Undo my changes</button><button class="btn" type="button" id="nwb">Start a new profile</button></div></form>
-<div class="rl" id="cpw" hidden><h2>Send the profiles you created</h2><p id="cpl"></p><button class="btn p" type="button" id="cpb">Copy profiles</button><p class="note" id="cpm" role="status"></p><textarea id="cpt" rows="4" readonly hidden aria-label="Copied profiles"></textarea></div>
-<div class="rl"><h2>Keeping profiles up to date</h2><p>Every six months, each founder gets a short message to check that their profile is still right.</p><button class="btn" type="button" id="gor">See the reminder</button></div></section>
-<section id="advisors" hidden><div class="bar"><b id="an0" aria-live="polite"></b><button class="btn" type="button" id="aa">Add an advisor</button></div><p class="note" id="as" style="margin:-8px 0 16px"></p><div class="g" id="ag"></div></section>
+<div class="rl" id="cpw" hidden><h2>Email didn’t open?</h2><p id="cpl"></p><div class="act" style="margin:0"><a class="btn p" id="cpg" target="_blank" rel="noopener">Open in Gmail</a><button class="btn" type="button" id="cpb">Copy my details</button></div><p class="note" id="cpm" role="status"></p><textarea id="cpt" rows="4" readonly hidden aria-label="My details"></textarea></div>
+<div class="rl" hidden><h2>Keeping profiles up to date</h2><p>Every six months, each founder gets a short message to check that their profile is still right.</p><button class="btn" type="button" id="gor">See the reminder</button></div></section>
+<section id="advisors" hidden><div class="bar"><b id="an0" aria-live="polite"></b><button class="btn" type="button" id="aa" hidden>Add an advisor</button></div><p class="note" id="as" style="margin:-8px 0 16px"></p><div class="g" id="ag"></div></section>
 <section id="addadvisor" hidden><form class="pf" id="af">
 <fieldset><legend>About the advisor</legend>
 <div class="up"><span id="ap"></span><div><label class="btn" for="apf" id="apl">Upload a picture</label><input type="file" id="apf" accept="image/*" class="vh"><button type="button" class="btn" id="arm" hidden>Remove</button><p class="note" id="apm" role="status"></p></div></div>
@@ -184,7 +184,7 @@ footer{border-top:1.5px solid var(--line);padding-block:20px 40px;font-size:14px
 <section id="reminder" hidden><div class="rm"><div><ol class="tl" id="tl"></ol></div><div><div class="msg" id="msg" aria-live="polite"></div><div class="act" id="ract"></div></div></div></section>
 </main>
 <dialog id="d" aria-labelledby="dn"></dialog>
-<footer class="w">Prototype. Profiles, advisors and messages you create here are saved only in this browser. The black skill tags were suggested from each person's background. Founders still need to confirm those, and whether they're still looking for a co-founder.</footer>
+<footer class="w">The black skill tags were suggested from each person's background. Founders still need to confirm those, and whether they're still looking for a co-founder.</footer>
 <script>
 /* LOGIN: this page holds no data. It downloads an encrypted file and opens it with the person's email and code. */
 {
@@ -202,6 +202,7 @@ async function person(em,code,salt,iter){const k=await crypto.subtle.importKey('
   const f=await r.json(),p=await person(em,code,f.salt,f.iter);if(!f.keys[p.id]){const e=Error('This email and code don’t match. Check both, or ask the Epsilon team for a new code.');e.wrong=1;throw e}
   const me=await open(p.key,f.keys[p.id]);window.epsData(await open(b64d(me.k),f));
   el('lw').innerHTML='<i>Logged in as </i>';el('lw').append(me.n);document.body.classList.remove('out')}
+ const fromLink=()=>{const m=location.hash.match(/^#code=([a-z0-9-]{8,60})$/i);if(!m)return;history.replaceState(null,'',location.pathname);if(!document.body.classList.contains('out'))return;el('ln').value=m[1];el('lm').textContent='Your code is filled in. Add your email and log in.';el('le').focus()};fromLink();addEventListener('hashchange',fromLink);
  const forget=()=>{for(const s of[sessionStorage,localStorage])try{s.removeItem(K)}catch{}};
  el('lf').onsubmit=async e=>{e.preventDefault();const m=norm(el('le').value),c=el('ln').value,say=(x,i)=>{el('lm').textContent=x;if(i)el(i).focus()},b=el('lf').querySelector('button');
   if(!/^\S+@\S+\.\S+$/.test(m))return say('Please enter a full email address.','le');if(!ncode(c))return say('Please enter your personal code.','ln');
@@ -220,7 +221,9 @@ const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let ed=get('eps-design-edits',{}),NEW=get('eps-design-new',[]);
 const LI=/^https:\/\/([a-z]+\.)?linkedin\.com\//;
-const base=p=>({v:1,i:1,w:0,e:0,st:'',cf:'',sto:'',ct:'',lt:'',so:'',ao:'',pic:'',co:'',wn:'',em:'',mo:'',ro:'',...p}),P=()=>[...NEW,...DATA.filter(p=>!NEW.some(x=>x.id==p.id))].map(p=>({...base(p),...(ed[p.id]||{})}));
+const base=p=>({v:1,i:1,w:0,e:0,st:'',cf:'',sto:'',ct:'',lt:'',so:'',ao:'',pic:'',co:'',wn:'',em:'',mo:'',ro:'',...p}),P=()=>DATA.map(base);
+let CONTACT='',CNAME='',DR=get('eps-draft',null);
+if(DR===null){const k=Object.keys(ed).at(-1);if(NEW.length)DR={...NEW.at(-1),who:'new'};else if(k)DR={...ed[k],who:k}}
 const opt=(o,a)=>`<option value="">${a}</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${E(v)}</option>`).join('');
 const menus=()=>{$('fs').innerHTML=opt(RO,'Any role');$('fa').innerHTML=opt(Object.fromEntries(Object.entries(AREAS).sort((a,b)=>a[0]=='x'?1:b[0]=='x'?-1:a[1]<b[1]?-1:1)),'Any area');$('st').innerHTML=opt(ST,'Choose a stage');$('ah').innerHTML=opt(HP,'Any field')};
 const av=(p,b='')=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.pic)?`<img class="av ${b}" src="${p.pic}" alt="">`:`<span class="av ${b}" aria-hidden="true">${E(p.n.trim().split(/\s+/).filter(Boolean).map(w=>[...w][0]).filter((_,i,a)=>!i||i==a.length-1).join('').toUpperCase()||'?')}</span>`;
@@ -263,9 +266,8 @@ function open(id){
  ${st?`<h3>Right now</h3><p>${E(st)}</p>`:''}
  <h3>Co-founder search</h3><p class="${p.l?'l':''}">${E(look(p)||(p.cf?'Not looking right now':'Not confirmed yet'))}</p>${p.l&&p.q?`<h3>What matters to them in a partner</h3><p dir="auto">${E(p.q)}</p>`:''}
  ${p.s||p.a?`<h3>Skills and areas</h3><div class="t">${tags(p)}</div>`:''}${p.src=='bg'&&p.a?'<p class="note" style="margin-top:8px">Areas are based on their background.</p>':''}
- <div class="act"><button class="btn p" id="dm">Message</button>${p.i?`<a class="btn" target="_blank" rel="noopener" href="${E(li||'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(p.n))}">${li?'LinkedIn':'Search on LinkedIn'}</a>`:''}${wd?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wd}">WhatsApp</a>`:LK.d?'<button class="btn" id="wa">WhatsApp</button>':''}</div>${p.e&&p.em?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.em)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
+ <div class="act">${p.i?`<a class="btn" target="_blank" rel="noopener" href="${E(li||'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(p.n))}">${li?'LinkedIn':'Search on LinkedIn'}</a>`:''}${wd?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wd}">WhatsApp</a>`:LK.d?'<button class="btn" id="wa">WhatsApp</button>':''}</div>${p.e&&p.em?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.em)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
  $('d').showModal();$('x').onclick=()=>$('d').close();
- $('dm').onclick=()=>{$('d').close();chat(p.id);go('messages')};
  if($('wa'))$('wa').onclick=()=>{if(!PH&&(!p.cf||own(p))){ask(()=>open(id));return}$('wn').textContent=p.n+' has no phone number here yet.'};
 }
 $('g').onclick=e=>{const b=e.target.closest('.c');if(b)open(b.dataset.id)};
@@ -290,23 +292,22 @@ const crop=async f=>{const u=URL.createObjectURL(f);try{const m=new Image();m.sr
 const pickPic=(i,m,set)=>$(i).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$(m).textContent='';try{set(await crop(f));$(m).textContent='Looks good. Save to keep it.'}catch{$(m).textContent='That picture couldn’t be opened. Try a JPG or PNG.'}};
 pickPic('pf1','pm1',x=>{PIC=x;showPic()});
 $('prm').onclick=()=>{PIC='';showPic();$('pfl').scrollIntoView({block:'nearest'});$('pm1').textContent='Picture removed. Save your profile to keep the change.'};
-const who=v=>{$('who').value=v=='new'||P().some(p=>p.id==v)?v:'new';put('eps-design-me',$('who').value)};
+const who=v=>{$('who').value=v=='new'||P().some(p=>p.id==v)?v:'new';if(DATA.length)put('eps-design-me',$('who').value)};
 const cohs=()=>{const m=Math.max(...P().flatMap(p=>p.c)),o=k=>Array.from({length:k},(_,i)=>i+1).filter(i=>i!=2).map(i=>`<option value="${i}">${i==1?'1 and 2':i}</option>`).join(''),f=$('fc').value,c=$('pc').value;$('fc').innerHTML='<option value="">All cohorts</option>'+o(m)+'<option value="0">Other</option>';$('fc').value=f;$('pc').innerHTML='<option value="">Choose your cohort</option>'+o(m+1)+'<option value="0">Other</option>';$('pc').value=c};
 const same=()=>$('who').value=='new'&&P().find(p=>p.n.toLowerCase()==$('pn').value.trim().toLowerCase());
 const exist=()=>{const p=same();$('ex').hidden=!p;if(p)$('exn').textContent=p.n+' is already in the directory ('+coh(p)+').'};
 $('pn').addEventListener('input',()=>{exist();if(!PIC)showPic()});$('exb').onclick=()=>{who(same().id);fill();$('pn').focus()};$('nwb').onclick=()=>{who('new');fill();$('pn').focus()};
-function fill(){const id=$('who').value,isN=id=='new',p=P().find(x=>x.id==id)||base({n:'',h:'',m:[],s:'',a:'',r:[],l:1,li:'',c:[]});
- cohs();$('pn').value=p.n;PIC=p.pic;$('pm1').textContent='';showPic();$('pc').value=isN?'':p.c.at(-1);exist();$('nwb').hidden=isN;$('ph').value=p.h;$('st').value=p.st;$('co').value=p.co;$('pl').value=+p.l;$('ct').value=p.ct;$('sto').value=p.sto;$('lt').value=p.lt;$('li').value=p.li;$('wn1').value=p.wn;$('em').value=p.em;
+function fill(){const id=$('who').value,isN=id=='new',o=P().find(x=>x.id==id)||base({n:'',h:'',m:[],s:'',a:'',r:[],l:1,li:'',c:[]}),dr=DR&&DR.who==id,p=dr?{...o,...DR,pic:o.pic}:o;
+ cohs();$('pn').value=p.n;PIC=p.pic;$('pm1').textContent='';showPic();$('pc').value=p.c.at(-1)??'';exist();$('nwb').hidden=isN;$('ph').value=p.h;$('st').value=p.st;$('co').value=p.co;$('pl').value=+p.l;$('ct').value=p.ct;$('sto').value=p.sto;$('lt').value=p.lt;$('li').value=p.li;$('wn1').value=p.wn;$('em').value=p.em;
  $('pv').value=+p.v;S={m:[...p.m],s:[...p.s],a:[...p.a],r:[...p.r],h:S.h||[]};OT={h:OT.h||'',m:p.mo||'',r:p.ro||'',s:p.so||'',a:p.ao||''};Object.keys(PK).forEach(k=>pick(k));more();
- $('sv').textContent=isN?'Create my profile':'Save my profile';$('rst').hidden=isN;$('rst').textContent=NEW.some(x=>x.id==id)?'Delete this profile':'Undo my changes';$('ok').textContent=''}
+ $('sv').textContent='Send for approval';$('rst').hidden=!dr;$('rst').textContent=isN?'Clear the form':'Undo my changes';$('ok').textContent=''}
 $('pf').onsubmit=e=>{e.preventDefault();const id=$('who').value,isN=id=='new',say=(m,f)=>{$('ok').textContent=m;if(f)$(f).focus()};
  const n=$('pn').value.trim(),c=$('pc').value,li=$('li').value.trim();
  if(!n)return say('Please add your name.','pn');if(!c)return say('Please choose your cohort.','pc');
  if(li&&!LI.test(li))return say('The LinkedIn link should start with https://www.linkedin.com/','li');
  const v={cf:mon(),pic:PIC,h:$('ph').value.trim(),l:+$('pl').value,r:S.r,m:S.m,mo:OT.m.trim(),ro:OT.r.trim(),so:OT.s.trim(),ao:OT.a.trim(),sto:$('sto').value.trim(),lt:$('lt').value.trim(),ct:$('ct').value.trim(),s:S.s.join(''),a:S.a.join(''),st:$('st').value,co:$('co').value.trim(),li,wn:$('wn1').value.trim(),em:$('em').value.trim(),v:+$('pv').value,i:+!!li,w:+!!$('wn1').value.trim(),e:+!!$('em').value.trim()};
- if(isN){const nid='n'+Date.now();NEW.push({id:nid,n,c:[+c],q:'',src:'new',...v});put('eps-design-new',NEW);who(nid);fill()}else{const o=P().find(x=>x.id==id);ed[id]={...v,n,c:o.c.at(-1)==+c?o.c:[+c]};put('eps-design-edits',ed);cohs()}
- draw();cpShow();say(isN?'Your profile is ready. You’ll find your card in Find people.':'Saved. Your card is updated in Find people.')};
-$('rst').onclick=()=>{const id=$('who').value,k=NEW.some(x=>x.id==id);delete ed[id];put('eps-design-edits',ed);if(k){NEW=NEW.filter(x=>x.id!=id);put('eps-design-new',NEW);who('new')}fill();draw();cpShow();$('ok').textContent=k?'Profile deleted.':'Back to the original profile.'};
+ DR={...v,n,c:[+c],who:id};put('eps-draft',DR);$('rst').hidden=false;cpShow();send()};
+$('rst').onclick=()=>{DR=0;put('eps-draft',0);fill();cpShow();$('ok').textContent='Done. Nothing was sent.'};
 let RS=0,RD='';
 const mine=()=>P().find(p=>p.id==$('who').value);
 const upd=o=>{const p=mine();if(!p)return;const k=NEW.find(x=>x.id==p.id);if(k){Object.assign(k,o);put('eps-design-new',NEW)}else{ed[p.id]={...(ed[p.id]||{}),...o};put('eps-design-edits',ed)}fill();draw()};
@@ -324,7 +325,7 @@ $('ract').onclick=e=>{const k=e.target.dataset.r;if(!k)return;
  if(k=='edit'){location.hash='profile';view('profile');scrollTo(0,0);return}
  if(k=='next'){RS++;if(RS==2)upd({v:0})}if(k=='again'){RS=0;RD='';upd({v:1})}rem()};
 $('gor').onclick=()=>{RS=0;RD='';location.hash='reminder';view('reminder');scrollTo(0,0)};
-let AV=get('eps-design-adv',[]).map(p=>{const o=(p.h||[]).filter(x=>OLD[x]);return o.length?{...p,h:[...new Set([...p.h.filter(x=>!OLD[x]),'Other'])],ho:[p.ho,...o.map(x=>OLD[x])].filter(Boolean).join(', ')}:p}),AE='',AP='';
+let AV=[],AE='',AP='';
 const SA=[['Maya Sample','Partner at a climate investment fund','Invests in early climate startups. Happy to look at a first pitch deck.',['vc'],5],['Yossi Sample','Former grant reviewer','Can explain how Innovation Authority grants work and what reviewers look for.',['iia'],4],['Noa Sample','Professor of materials science','Works with founders who are turning lab research into a product.',['acad','found'],6]].map(([n,j,b,h,c],i)=>({id:'s'+i,n,j,b,h,c,sm:1}));
 /* ADVISORS: removed. While this is empty, the sample advisors above are shown. */
 const ADV=()=>{const L=[...AV,...BA.filter(p=>!AV.some(x=>x.id==p.id))];return L.length?L:SA},wa=x=>(x||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'972');
@@ -336,7 +337,7 @@ function adv(){shw('aho',$('ah').value=='Other');const w=$('aq').value.toLowerCa
 $('aq').addEventListener('input',adv);$('ah').addEventListener('input',adv);$('aho').addEventListener('input',adv);
 const openA=id=>{const p=ADV().find(x=>x.id==id);if(!p)return;const w=wa(p.w)||wa(BA.find(x=>x.id==p.id)?.w)||PH?.[p.id]||'',lk=!w&&LK.d&&BA.some(x=>x.id==p.id);
  $('d').innerHTML=`<button id="x" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="hd">${av(p,'b')}<div><h2 id="dn">${E(p.n)}</h2><p class="note">${E(p.j)}</p><p class="note">${ch(p)}</p></div></div>${p.b?`<h3>About</h3><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere">${E(p.b)}</p>`:''}${p.h.length?`<h3>Field</h3><div class="t">${hl(p).map(x=>`<span class="s">${E(x)}</span>`).join('')}</div>`:''}
- <div class="act">${w?`<a class="btn p" target="_blank" rel="noopener" href="https://wa.me/${w}">WhatsApp</a>`:p.sm?'<button class="btn p" data-s>WhatsApp</button>':lk?'<button class="btn p" id="wa">WhatsApp</button>':''}${LI.test(p.li||'')?`<a class="btn" target="_blank" rel="noopener" href="${E(p.li)}">LinkedIn</a>`:p.sm?'<button class="btn" data-s>LinkedIn</button>':''}${p.sm?'':'<button class="btn" id="ed">Edit</button>'}</div>${p.e?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.e)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
+ <div class="act">${w?`<a class="btn p" target="_blank" rel="noopener" href="https://wa.me/${w}">WhatsApp</a>`:p.sm?'<button class="btn p" data-s>WhatsApp</button>':lk?'<button class="btn p" id="wa">WhatsApp</button>':''}${LI.test(p.li||'')?`<a class="btn" target="_blank" rel="noopener" href="${E(p.li)}">LinkedIn</a>`:p.sm?'<button class="btn" data-s>LinkedIn</button>':''}</div>${p.e?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.e)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
  $('d').showModal();$('x').onclick=()=>$('d').close();$('d').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>$('wn').textContent='This is a made-up advisor. On a real profile, this opens a chat or their LinkedIn page.');
  if($('wa'))$('wa').onclick=()=>{if(!PH)ask(()=>openA(id));else $('wn').textContent=p.n+' has no phone number here yet.'};
  if($('ed'))$('ed').onclick=()=>{$('d').close();aform(p);go('addadvisor')}};
@@ -350,10 +351,19 @@ $('af').onsubmit=e=>{e.preventDefault();const n=$('an').value.trim(),li=$('al').
  const c=$('ac').value,o={id:AE||'a'+Date.now(),n,j:$('aj').value.trim(),b:$('ab').value.trim(),c:c=='all'?c:+c||'',h:S.h,ho:OT.h.trim(),li,w:$('aw').value.trim(),e:$('ae').value.trim(),pic:AP};
  AV=AV.some(x=>x.id==AE)?AV.map(x=>x.id==AE?o:x):[...AV,o];put('eps-design-adv',AV);$('aq').value=$('ah').value=$('aho').value='';go('advisors')};
 const small=async s=>{if(!s)return'';const m=new Image();m.src=s;await m.decode();const c=document.createElement('canvas');c.width=c.height=176;c.getContext('2d').drawImage(m,0,0,176,176);return c.toDataURL('image/jpeg',.72)};
-const mineList=()=>[...NEW,...AV];
-const cpShow=()=>{const L=mineList();$('cpw').hidden=!L.length;$('cpl').textContent=L.map(p=>p.n).join(', ')+'. Phone numbers and email addresses are left out.'};
-let CT='';const cpMake=async()=>{const f=async(p,k)=>{const{wn,em,w,e,...o}=p;return{k,...o,pic:await small(p.pic).catch(()=>'')}};CT='EPSILON PROFILES '+JSON.stringify([...await Promise.all(NEW.map(p=>f(p,'founder'))),...await Promise.all(AV.map(p=>f(p,'advisor')))])};
-$('cpb').onclick=async()=>{await cpMake();$('cpt').value=CT;$('cpt').hidden=false;try{await navigator.clipboard.writeText(CT);$('cpm').textContent='Copied. Now paste it into your message.'}catch{$('cpt').focus();$('cpt').select();$('cpm').textContent='Select all the text below, copy it, and paste it into your message.'}};
+const lab=(o,a)=>[...a].map(x=>o[x]||x).join('; ');
+const mtext=()=>{const p=DR,L=[['Profile ID',p.who=='new'?'':p.who],['Name',p.n],['Cohort',p.c[0]===0?'Other':p.c[0]==1?'1 and 2':p.c[0]],['Other cohort',p.ct],['Role',lab(RO,p.m)],['Other role',p.mo],['Skills',lab(SK,p.s)],['Other skill',p.so],['Climate areas',lab(AREAS,p.a)],['Other climate area',p.ao],['Stage',ST[p.st]||''],['Other stage',p.sto],['Company or project',p.co],['Looking for a co-founder',['No','Yes','Other'][p.l]],['Looking for something else',p.lt],['Roles wanted',lab(RO,p.r)],['Other role wanted',p.ro],['LinkedIn',p.li],['WhatsApp',p.wn],['Email',p.em],['Show my profile',p.v?'Yes':'No'],['About me',p.h]];
+ return'EPSILON PROFILE\n'+L.filter(([k,x])=>x||/^(Role|Skills|Climate areas|Roles wanted|LinkedIn|About me)$/.test(k)).map(([k,x])=>k+': '+x).join('\n')+'\nEND OF PROFILE'};
+const copy=async x=>{try{await navigator.clipboard.writeText(x);return true}catch{return false}};
+const PASTE='Please paste your profile here before you send (Ctrl+V on a computer, or press and hold on a phone):\n\n',subj=()=>'For approval: Epsilon profile of '+DR.n,crlf=s=>encodeURIComponent(s.replace(/\n/g,'\r\n'));
+const mbody=(max)=>{const b=crlf(mtext());return b.length>max?[crlf(PASTE),1]:[b,0]};
+const cpShow=()=>{const on=!!DR&&!!DR.sent;$('cpw').hidden=!on;if(!on)return;$('cpt').hidden=true;$('cpm').textContent='';$('cpl').textContent=CONTACT?'Use one of these. Your details go to '+CONTACT+'.':'Copy your details and send them to the Epsilon team.';$('cpg').hidden=!CONTACT;
+ $('cpg').href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(CONTACT)+'&su='+encodeURIComponent(subj())+'&body='+mbody(6000)[0]};
+const send=async()=>{DR.sent=1;put('eps-draft',DR);const ok=copy(mtext());cpShow();
+ if(!CONTACT){$('ok').textContent='Use the button below to copy your details.';return}
+ const[b,long]=mbody(1800);if(long)await ok;location.href='mailto:'+encodeURIComponent(CONTACT).replace('%40','@')+'?subject='+encodeURIComponent(subj())+'&body='+b;
+ $('ok').textContent='One more step: press Send in the email that opened.'+(long?' Your details are copied, so paste them into it first.':'')+' Your card appears here once it’s approved.'};
+$('cpb').onclick=async()=>{const x=mtext();if(await copy(x)){$('cpm').textContent='Copied. Paste it into an email or a WhatsApp message.';return}$('cpt').value=x;$('cpt').hidden=false;$('cpt').focus();$('cpt').select();$('cpm').textContent='Select all the text below and copy it.'};
 let MS=get('eps-design-msgs',{}),CH='';
 const DANA={id:'sample',n:'Dana Sample',c:[0],ct:'Example conversation, not a real founder'},SM={me:0,x:'Hi! I saw on your profile that you know the energy market. I’m building a battery recycling startup and I’m looking for a co-founder. Free for a coffee next week?',d:''};
 const per=i=>i=='sample'?base(DANA):P().find(p=>p.id==i),log=i=>[...(i=='sample'?[SM]:[]),...(MS[i]||[])];
@@ -373,7 +383,7 @@ $('mf').onsubmit=e=>{e.preventDefault();const x=$('mt').value.trim(),c=$('mf').d
 $('mx').onclick=()=>{delete MS[$('mf').dataset.id];put('eps-design-msgs',MS);chat('')};
 const go=v=>{location.hash=v;view(v);scrollTo(0,0)};
 function view(v){if(v=='join'){who('new');fill()}$('hT').textContent=v=='join'?'Create your profile':'My profile';
- const k=v=='join'?'profile':['profile','messages','reminder','advisors','addadvisor'].includes(v)?v:'find';if(k=='reminder')rem();
+ const k=v=='join'?'profile':['profile','advisors'].includes(v)?v:'find';if(k=='reminder')rem();
  for(const x of['find','profile','messages','reminder','advisors','addadvisor']){const X=x[0].toUpperCase()+x.slice(1);$(x).hidden=$('h'+X).hidden=x!=k;const b=$('n'+X);if(b)x==k||x=='find'&&/advisor/.test(k)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
  if(k=='messages')msgs();if(k=='profile')cpShow();if(k=='advisors')adv();if(k=='addadvisor')showAP()}
 document.querySelector('header').onclick=e=>{const v=e.target.dataset?.v;if(v)go(v)};
@@ -381,9 +391,9 @@ addEventListener('hashchange',()=>{auto();view(location.hash.slice(1))});
 const F=['q','fs','fa','fc','fl','who','pn','pc','ph','st','co','pl','pv','li','wn1','em','ct','sto','lt','mt','aq','ah','an','aj','ab','ac','al','aw','ae','fso','fao','fco','aho'],hot=window.claude?.hot;
 hot?.snapshot(()=>({f:F.map(i=>$(i).type=='checkbox'?$(i).checked:$(i).value),S,OT,PIC,CH,AE,AP}));
 function start(d){who(get('eps-design-me','new'));if(d?.f&&d.S){who(d.f[5]);fill();F.forEach((i,k)=>{$(i).type=='checkbox'?$(i).checked=d.f[k]:$(i).value=d.f[k]});S=d.S;OT=d.OT;PIC=d.PIC||'';CH=d.CH||'';AE=d.AE||'';AP=d.AP||'';S.h??=[];OT.h??='';showPic();Object.keys(PK).forEach(k=>pick(k));more()}else fill();const v=location.hash.slice(1);if(d?.f&&v=='join'){view('profile');$('hT').textContent='Create your profile'}else view(v);draw()}
-window.epsData=d=>{DATA.splice(0,Infinity,...d.founders);BA.splice(0,Infinity,...d.advisors);LK=d.lock||{};PH=null;
+window.epsData=d=>{DATA.splice(0,Infinity,...d.founders);BA.splice(0,Infinity,...d.advisors);LK=d.lock||{};PH=null;CONTACT=d.contact||'';CNAME=d.contactName||'';
  for(const[k,o]of Object.entries({'Climate area':AREAS,Skill:SK,Role:RO,'Advisor field':HP,Stage:ST}))if(d.lists[k]&&Object.keys(d.lists[k]).length){for(const c in o)delete o[c];Object.assign(o,d.lists[k])}
- menus();auto();who(get('eps-design-me','new'));fill();view(location.hash.slice(1));draw();adv()};
+ menus();auto();who(DR?DR.who:get('eps-design-me','new'));fill();view(location.hash.slice(1));draw();adv()};
 menus();
 hot?.ready?hot.ready(start):start(hot?.data);
 }
