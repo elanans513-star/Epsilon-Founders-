@@ -24,7 +24,7 @@ body.out #login{display:grid}body.out>:not(#login){display:none!important}
 #lf{width:100%;max-width:440px;display:grid;gap:18px}
 #login h1{font-size:clamp(32px,8vw,44px)}#lf p{margin:0;color:#d5e8ed}
 #lf label{display:grid;gap:6px;font-weight:500}
-#lf input{width:100%;height:52px;border:0;border-radius:12px;background:#fff;color:#101820;padding:0 14px;color-scheme:light}
+#lf .ck{display:flex!important;font-weight:400}#lf input:not([type=checkbox]){width:100%;height:52px;border:0;border-radius:12px;background:#fff;color:#101820;padding:0 14px;color-scheme:light}
 #lf .btn{min-height:52px;width:100%}#lf #lm{color:#fff;font-weight:600;min-height:1.5em}
 .me-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;margin-bottom:20px}.me-bar nav{margin:0}
 .me-bar .logo{margin-right:auto}.me-bar>.wh{font-size:14px;color:#d5e8ed;display:flex;align-items:center;gap:12px}#lw{overflow-wrap:anywhere}
@@ -48,8 +48,9 @@ body.out #login{display:grid}body.out>:not(#login){display:none!important}
 @media(max-width:760px){.top{background:linear-gradient(180deg,#0b4353bf,#0b435399 260px,#0b435333),#0b4353 var(--scene) 30% 35%/cover no-repeat!important}}
 </style></head><body class="out">
 <div id="login"><div class="tb"><div class="w"><span class="logo" role="img" aria-label="Epsilon"></span></div></div><form id="lf" novalidate><h1>Log in</h1><p>For approved members only. Enter your details to continue.</p>
-<label>Full name<input id="ln" autocomplete="name" maxlength="60"></label>
-<label>Email<input id="le" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100"></label>
+<label>Email<input id="le" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"></label>
+<label>Personal code<input id="ln" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="60"></label>
+<label class="ck"><input id="lk" type="checkbox">Keep me logged in on this device</label>
 <button class="btn p">Log in</button><p id="lm" role="alert"></p></form></div>
 <style>
 .top{background:var(--band);color:#fff;padding-block:18px 30px}
@@ -185,30 +186,32 @@ footer{border-top:1.5px solid var(--line);padding-block:20px 40px;font-size:14px
 <dialog id="d" aria-labelledby="dn"></dialog>
 <footer class="w">Prototype. Profiles, advisors and messages you create here are saved only in this browser. The black skill tags were suggested from each person's background. Founders still need to confirm those, and whether they're still looking for a co-founder.</footer>
 <script>
-/* APPROVED PEOPLE: one per line. Both the name and the email must match.
-   This is a prototype login. Anyone who opens this file's code can read this list. */
-const APPROVED=[
-{name:"Elana Steinbach",email:"elanans513@gmail.com"},
-];
+/* LOGIN: this page holds no data. It downloads an encrypted file and opens it with the person's email and code. */
 {
- const el=i=>document.getElementById(i),K='eps-design-login',norm=e=>String(e||'').trim().toLowerCase();
- const ok=(n,e)=>APPROVED.some(a=>norm(a.email)==norm(e)&&norm(a.name)==norm(n));
- const enter=u=>{el('lw').innerHTML='<i>Logged in as </i>';el('lw').append(u.n);document.body.classList.remove('out')};
- let u=null;try{u=JSON.parse(localStorage.getItem(K))}catch{}
- if(u&&ok(u.n,u.e))enter(u);
- el('lf').onsubmit=e=>{e.preventDefault();const n=el('ln').value.trim().replace(/\s+/g,' '),m=norm(el('le').value),say=(x,i)=>{el('lm').textContent=x;el(i).focus()};
-  if(n.split(' ').length<2)return say('Please enter your first and last name.','ln');
-  if(!/^\S+@\S+\.\S+$/.test(m))return say('Please enter a full email address.','le');
-  if(!ok(n,m))return say('This name and email aren’t on the approved list. Check the spelling, or ask the Epsilon team to add you.','le');
-  try{localStorage.setItem(K,JSON.stringify({n,e:m}))}catch{}
-  el('lm').textContent='';enter({n});scrollTo(0,0)};
- el('lo').onclick=()=>{try{localStorage.removeItem(K)}catch{}el('lf').reset();document.body.classList.add('out');el('ln').focus()};
+ const el=i=>document.getElementById(i),K='eps-login';
+// ---- Encryption: a random key locks the data; each person's email and code unlock that key ----
+const te=new TextEncoder(),td=new TextDecoder(),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64e=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const norm=e=>String(e||'').trim().toLowerCase(),ncode=c=>String(c||'').toLowerCase().replace(/[^a-z0-9]/g,''),ITER=200000;
+const aes=(raw,u)=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,u);
+async function person(em,code,salt,iter){const k=await crypto.subtle.importKey('raw',te.encode(ncode(code)+'|'+norm(em)),'PBKDF2',false,['deriveBits']),b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64d(salt),iterations:iter},k,384));return{id:b64e(b.slice(0,16)),key:b.slice(16)}}
+ const open=async(raw,x)=>JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(x.iv)},await aes(raw,['decrypt']),b64d(x.d))));
+ async function login(em,code){
+  if(!globalThis.crypto?.subtle)throw Error('Your browser can’t open the directory. Please update it, or use the https link.');
+  let r;try{r=await fetch('directory.enc.json',{cache:'no-cache'})}catch{throw Error('The directory couldn’t be downloaded. Check your internet connection.')}
+  if(r.status==404)throw Error('The directory hasn’t been published yet.');if(!r.ok)throw Error('The directory couldn’t be downloaded. Try again in a minute.');
+  const f=await r.json(),p=await person(em,code,f.salt,f.iter);if(!f.keys[p.id]){const e=Error('This email and code don’t match. Check both, or ask the Epsilon team for a new code.');e.wrong=1;throw e}
+  const me=await open(p.key,f.keys[p.id]);window.epsData(await open(b64d(me.k),f));
+  el('lw').innerHTML='<i>Logged in as </i>';el('lw').append(me.n);document.body.classList.remove('out')}
+ const forget=()=>{for(const s of[sessionStorage,localStorage])try{s.removeItem(K)}catch{}};
+ el('lf').onsubmit=async e=>{e.preventDefault();const m=norm(el('le').value),c=el('ln').value,say=(x,i)=>{el('lm').textContent=x;if(i)el(i).focus()},b=el('lf').querySelector('button');
+  if(!/^\S+@\S+\.\S+$/.test(m))return say('Please enter a full email address.','le');if(!ncode(c))return say('Please enter your personal code.','ln');
+  say('Checking...');b.disabled=true;try{await login(m,c);forget();try{(el('lk').checked?localStorage:sessionStorage).setItem(K,JSON.stringify({m,c}))}catch{}el('lf').reset();say('');scrollTo(0,0)}catch(x){say(x.message,x.wrong?'ln':'')}b.disabled=false};
+ el('lo').onclick=()=>{forget();location.reload()};
+ addEventListener('DOMContentLoaded',()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem(K)||localStorage.getItem(K))}catch{}if(u){el('lm').textContent='Opening the directory...';login(u.m,u.c).then(()=>el('lm').textContent='',x=>{if(x.wrong)forget();el('lm').textContent=x.message})}});
 }
 {
-/* FOUNDERS: made-up examples. Real data is in "Epsilon data.xlsx". */
-const DATA=[{"id":"sf1","n":"Tamar Sample","c":[5],"h":"Example profile. A short background goes here.","s":"S","a":"EX","r":["CEO","CBO"],"l":1,"li":"","q":"What this founder wants in a partner goes here.","src":"card","m":["CTO"],"mo":"","ro":"","cf":"2026-12"},
-{"id":"sf2","n":"Daniel Sample","c":[6],"h":"Example profile with a different role and skills.","s":"BO","a":"MF","r":["CTO"],"l":1,"li":"","q":"Example text.","src":"card","m":["CEO"],"mo":"","ro":"","cf":"2026-12"},
-{"id":"sf3","n":"Rona Sample","c":[7],"h":"Example profile of someone who is not looking right now.","s":"TP","a":"CR","r":[],"l":0,"li":"","q":"","src":"card","m":[],"mo":"","ro":"","cf":"2026-12"}];
+/* Filled after login by epsData. Nothing real is stored in this page. */
+const DATA=[],BA=[];
 const AREAS={...{"E": "Energy", "M": "Mobility", "I": "Industry", "X": "Materials", "N": "Mining", "F": "Food & agriculture", "A": "Adaptation", "C": "Carbon", "R": "Remote sensing", "W": "Water", "Z": "Circular economy", "U": "Cities & buildings", "P": "Physical AI & robotics", "Q": "Quantum & space", "$": "Climate finance"},x:'Other'};
 const SK={B:'Business',T:'Technology',S:'Science',P:'Product',O:'Operations',x:'Other'};
 const RO={CEO:'CEO',CTO:'CTO',COO:'COO',CBO:'CBO (business)',CSO:'CSO (science)',CPO:'CPO (product)','R&D':'R&D',Other:'Other'};
@@ -219,10 +222,10 @@ let ed=get('eps-design-edits',{}),NEW=get('eps-design-new',[]);
 const LI=/^https:\/\/([a-z]+\.)?linkedin\.com\//;
 const base=p=>({v:1,i:1,w:0,e:0,st:'',cf:'',sto:'',ct:'',lt:'',so:'',ao:'',pic:'',co:'',wn:'',em:'',mo:'',ro:'',...p}),P=()=>[...NEW,...DATA.filter(p=>!NEW.some(x=>x.id==p.id))].map(p=>({...base(p),...(ed[p.id]||{})}));
 const opt=(o,a)=>`<option value="">${a}</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${E(v)}</option>`).join('');
-$('fs').innerHTML=opt(RO,'Any role');$('fa').innerHTML=opt(Object.fromEntries(Object.entries(AREAS).sort((a,b)=>a[0]=='x'?1:b[0]=='x'?-1:a[1]<b[1]?-1:1)),'Any area');
+const menus=()=>{$('fs').innerHTML=opt(RO,'Any role');$('fa').innerHTML=opt(Object.fromEntries(Object.entries(AREAS).sort((a,b)=>a[0]=='x'?1:b[0]=='x'?-1:a[1]<b[1]?-1:1)),'Any area');$('st').innerHTML=opt(ST,'Choose a stage');$('ah').innerHTML=opt(HP,'Any field')};
 const av=(p,b='')=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.pic)?`<img class="av ${b}" src="${p.pic}" alt="">`:`<span class="av ${b}" aria-hidden="true">${E(p.n.trim().split(/\s+/).filter(Boolean).map(w=>[...w][0]).filter((_,i,a)=>!i||i==a.length-1).join('').toUpperCase()||'?')}</span>`;
 /* LOCKED PHONE NUMBERS: removed */
-const LK={s:"",iv:"",d:""};let PH=null;
+let LK={},PH=null;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(c){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(c.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(LK.s),iterations:600000},k,{name:'AES-GCM',length:256},false,['decrypt']);PH=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(LK.iv)},key,b64(LK.d))));try{sessionStorage.setItem('eps-design-k',c)}catch{}}
 const auto=async()=>{const m=location.hash.match(/^#k-([a-z0-9]{12})$/);let c=m?.[1];if(!c)try{c=sessionStorage.getItem('eps-design-k')}catch{}if(c&&!PH)try{await unlock(c)}catch{}};
@@ -260,7 +263,7 @@ function open(id){
  ${st?`<h3>Right now</h3><p>${E(st)}</p>`:''}
  <h3>Co-founder search</h3><p class="${p.l?'l':''}">${E(look(p)||(p.cf?'Not looking right now':'Not confirmed yet'))}</p>${p.l&&p.q?`<h3>What matters to them in a partner</h3><p dir="auto">${E(p.q)}</p>`:''}
  ${p.s||p.a?`<h3>Skills and areas</h3><div class="t">${tags(p)}</div>`:''}${p.src=='bg'&&p.a?'<p class="note" style="margin-top:8px">Areas are based on their background.</p>':''}
- <div class="act"><button class="btn p" id="dm">Message</button>${p.i?`<a class="btn" target="_blank" rel="noopener" href="${E(li||'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(p.n))}">${li?'LinkedIn':'Search on LinkedIn'}</a>`:''}${wd?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wd}">WhatsApp</a>`:'<button class="btn" id="wa">WhatsApp</button>'}</div>${p.e&&p.em?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.em)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
+ <div class="act"><button class="btn p" id="dm">Message</button>${p.i?`<a class="btn" target="_blank" rel="noopener" href="${E(li||'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(p.n))}">${li?'LinkedIn':'Search on LinkedIn'}</a>`:''}${wd?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wd}">WhatsApp</a>`:LK.d?'<button class="btn" id="wa">WhatsApp</button>':''}</div>${p.e&&p.em?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.em)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
  $('d').showModal();$('x').onclick=()=>$('d').close();
  $('dm').onclick=()=>{$('d').close();chat(p.id);go('messages')};
  if($('wa'))$('wa').onclick=()=>{if(!PH&&(!p.cf||own(p))){ask(()=>open(id));return}$('wn').textContent=p.n+' has no phone number here yet.'};
@@ -270,7 +273,6 @@ $('d').onclick=e=>{if(e.target==$('d'))$('d').close()};
 for(const i of['q','fs','fa','fc','fl','fso','fao','fco'])$(i).addEventListener('input',draw);
 $('clr').onclick=()=>{for(const i of['q','fs','fa','fc','fso','fao','fco'])$(i).value='';$('fl').checked=false;draw()};
 const ST={idea:'Exploring ideas',have:'Have an idea, no company yet',build:'Building a product',raised:'Raised funding',sell:'Selling to customers',job:'Working at a company',other:'Other'};
-$('st').innerHTML=opt(ST,'Choose a stage');
 const HP={vc:'VC / investing',acad:'Academia',iia:'Innovation Authority (IIA)',found:'Startup founder',corp:'Corporate',Other:'Other'};
 const OLD={grants:'Grants',inv:'Raising money',pilot:'Pilots and first customers',biz:'Business model and pricing',prod:'Product',tech:'Technology and R&D',legal:'Legal and patents',reg:'Regulation',hire:'Hiring and team',mkt:'Marketing and PR',intl:'Going international'};
 const PK={m:['I am',RO,'a role'],s:['My skills',SK,'a skill','skill'],a:['Areas of interest',AREAS,'an area','area'],r:['Roles I’m looking for',RO,'a role'],h:['Field',HP,'a field','field']};
@@ -325,15 +327,14 @@ $('gor').onclick=()=>{RS=0;RD='';location.hash='reminder';view('reminder');scrol
 let AV=get('eps-design-adv',[]).map(p=>{const o=(p.h||[]).filter(x=>OLD[x]);return o.length?{...p,h:[...new Set([...p.h.filter(x=>!OLD[x]),'Other'])],ho:[p.ho,...o.map(x=>OLD[x])].filter(Boolean).join(', ')}:p}),AE='',AP='';
 const SA=[['Maya Sample','Partner at a climate investment fund','Invests in early climate startups. Happy to look at a first pitch deck.',['vc'],5],['Yossi Sample','Former grant reviewer','Can explain how Innovation Authority grants work and what reviewers look for.',['iia'],4],['Noa Sample','Professor of materials science','Works with founders who are turning lab research into a product.',['acad','found'],6]].map(([n,j,b,h,c],i)=>({id:'s'+i,n,j,b,h,c,sm:1}));
 /* ADVISORS: removed. While this is empty, the sample advisors above are shown. */
-const BA=[];
 const ADV=()=>{const L=[...AV,...BA.filter(p=>!AV.some(x=>x.id==p.id))];return L.length?L:SA},wa=x=>(x||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'972');
 const hl=p=>p.h.map(x=>x=='Other'?(p.ho||'Other'):HP[x]),ch=p=>p.c==='all'?'All cohorts':p.c?'Met cohort '+(p.c==1?'1 and 2':p.c):'';
-$('ah').innerHTML=opt(HP,'Any field');$('ac').innerHTML='<option value="">Not sure</option><option value="all">All cohorts</option>'+[1,3,4,5,6,7].map(c=>`<option value="${c}">${c==1?'1 and 2':c}</option>`).join('');
+$('ac').innerHTML='<option value="">Not sure</option><option value="all">All cohorts</option>'+[1,3,4,5,6,7].map(c=>`<option value="${c}">${c==1?'1 and 2':c}</option>`).join('');
 function adv(){shw('aho',$('ah').value=='Other');const w=$('aq').value.toLowerCase().split(/\s+/).filter(Boolean),h=$('ah').value,R=ADV().filter(p=>(!h||(h=='Other'?(wd2('aho').length?has('aho',p.n,p.j,p.b,...hl(p)):p.h.includes(h)):p.h.includes(h)))&&w.every(x=>[p.n,p.j,p.b,...hl(p)].join(' ').toLowerCase().includes(x)));
  $('an0').textContent=R.length+(R.length==1?' advisor':' advisors');$('as').textContent=ADV()!==SA?'':'These three are made-up examples. They disappear when you add your first real advisor.';
  $('ag').innerHTML=R.map(p=>`<button type="button" class="c" data-id="${E(p.id)}"><span class="hd">${av(p)}<span><h3>${E(p.n)}</h3><span class="m">${E(p.j)}</span></span></span><span dir="auto" class="h">${E(p.b)}</span><span class="t">${hl(p).map(x=>`<span class="s">${E(x)}</span>`).join('')}</span>${ch(p)?`<span class="m">${ch(p)}</span>`:''}</button>`).join('')||'<p class="none">No advisor matches. Try another field or a broader word.</p>'}
 $('aq').addEventListener('input',adv);$('ah').addEventListener('input',adv);$('aho').addEventListener('input',adv);
-const openA=id=>{const p=ADV().find(x=>x.id==id);if(!p)return;const w=wa(p.w)||wa(BA.find(x=>x.id==p.id)?.w)||PH?.[p.id]||'',lk=!w&&BA.some(x=>x.id==p.id);
+const openA=id=>{const p=ADV().find(x=>x.id==id);if(!p)return;const w=wa(p.w)||wa(BA.find(x=>x.id==p.id)?.w)||PH?.[p.id]||'',lk=!w&&LK.d&&BA.some(x=>x.id==p.id);
  $('d').innerHTML=`<button id="x" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="hd">${av(p,'b')}<div><h2 id="dn">${E(p.n)}</h2><p class="note">${E(p.j)}</p><p class="note">${ch(p)}</p></div></div>${p.b?`<h3>About</h3><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere">${E(p.b)}</p>`:''}${p.h.length?`<h3>Field</h3><div class="t">${hl(p).map(x=>`<span class="s">${E(x)}</span>`).join('')}</div>`:''}
  <div class="act">${w?`<a class="btn p" target="_blank" rel="noopener" href="https://wa.me/${w}">WhatsApp</a>`:p.sm?'<button class="btn p" data-s>WhatsApp</button>':lk?'<button class="btn p" id="wa">WhatsApp</button>':''}${LI.test(p.li||'')?`<a class="btn" target="_blank" rel="noopener" href="${E(p.li)}">LinkedIn</a>`:p.sm?'<button class="btn" data-s>LinkedIn</button>':''}${p.sm?'':'<button class="btn" id="ed">Edit</button>'}</div>${p.e?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.e)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
  $('d').showModal();$('x').onclick=()=>$('d').close();$('d').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>$('wn').textContent='This is a made-up advisor. On a real profile, this opens a chat or their LinkedIn page.');
@@ -380,6 +381,10 @@ addEventListener('hashchange',()=>{auto();view(location.hash.slice(1))});
 const F=['q','fs','fa','fc','fl','who','pn','pc','ph','st','co','pl','pv','li','wn1','em','ct','sto','lt','mt','aq','ah','an','aj','ab','ac','al','aw','ae','fso','fao','fco','aho'],hot=window.claude?.hot;
 hot?.snapshot(()=>({f:F.map(i=>$(i).type=='checkbox'?$(i).checked:$(i).value),S,OT,PIC,CH,AE,AP}));
 function start(d){who(get('eps-design-me','new'));if(d?.f&&d.S){who(d.f[5]);fill();F.forEach((i,k)=>{$(i).type=='checkbox'?$(i).checked=d.f[k]:$(i).value=d.f[k]});S=d.S;OT=d.OT;PIC=d.PIC||'';CH=d.CH||'';AE=d.AE||'';AP=d.AP||'';S.h??=[];OT.h??='';showPic();Object.keys(PK).forEach(k=>pick(k));more()}else fill();const v=location.hash.slice(1);if(d?.f&&v=='join'){view('profile');$('hT').textContent='Create your profile'}else view(v);draw()}
+window.epsData=d=>{DATA.splice(0,Infinity,...d.founders);BA.splice(0,Infinity,...d.advisors);LK=d.lock||{};PH=null;
+ for(const[k,o]of Object.entries({'Climate area':AREAS,Skill:SK,Role:RO,'Advisor field':HP,Stage:ST}))if(d.lists[k]&&Object.keys(d.lists[k]).length){for(const c in o)delete o[c];Object.assign(o,d.lists[k])}
+ menus();auto();who(get('eps-design-me','new'));fill();view(location.hash.slice(1));draw();adv()};
+menus();
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
