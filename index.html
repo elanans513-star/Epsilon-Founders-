@@ -85,7 +85,7 @@ h1{font-size:clamp(32px,5.4vw,50px)}
 <div id="hAddadvisor" hidden><h1 id="aT">Add an advisor</h1><p>For the Epsilon team. In the finished app, only they could add or change advisors.</p></div>
 <div id="hMessages" hidden><h1>Messages</h1><p>Write to another founder without needing their phone number. In this prototype, messages are saved here but not delivered.</p></div>
 <div id="hReminder" hidden><h1>The six-month check</h1><p>A preview of the message founders would get. Nothing is sent from this prototype.</p></div>
-<div id="hProfile" hidden><h1 id="hT">My profile</h1><p>Fill this in and send it for approval. Your card appears in the directory once it’s approved.</p></div>
+<div id="hProfile" hidden><h1 id="hT">My profile</h1><p>Fill this in and click Send for approval. Your card appears in the directory once it’s approved.</p></div>
 </div></header>
 <style>
 main section{scroll-margin-top:800px}
@@ -138,7 +138,7 @@ footer{border-top:1.5px solid var(--line);padding-block:20px 40px;font-size:14px
 <section id="profile" hidden><form class="pf" id="pf">
 <input type="hidden" id="who" value="new">
 <fieldset><legend>About me</legend>
-<div class="up"><span id="pp"></span><div><p class="note">To add or change your picture, attach it to the email.</p><span hidden><label class="btn" for="pf1" id="pfl">Upload a picture</label><input type="file" id="pf1" accept="image/*" class="vh"><button type="button" class="btn" id="prm" hidden>Remove</button></span><p class="note" id="pm1" role="status"></p></div></div>
+<div class="up"><span id="pp"></span><div><p class="note">To add or change your picture, send it to the Epsilon team.</p><span hidden><label class="btn" for="pf1" id="pfl">Upload a picture</label><input type="file" id="pf1" accept="image/*" class="vh"><button type="button" class="btn" id="prm" hidden>Remove</button></span><p class="note" id="pm1" role="status"></p></div></div>
 <label>Name<input id="pn" maxlength="60" autocomplete="off" placeholder="Your full name"></label>
 <div id="ex" hidden><p class="note" id="exn"></p><button class="btn" type="button" id="exb">Use my existing details</button></div>
 <label>Cohort number<select id="pc"></select></label>
@@ -200,7 +200,7 @@ async function person(em,code,salt,iter){const k=await crypto.subtle.importKey('
   let r;try{r=await fetch('directory.enc.json',{cache:'no-cache'})}catch{throw Error('The directory couldn’t be downloaded. Check your internet connection.')}
   if(r.status==404)throw Error('The directory hasn’t been published yet.');if(!r.ok)throw Error('The directory couldn’t be downloaded. Try again in a minute.');
   const f=await r.json(),p=await person(em,code,f.salt,f.iter);if(!f.keys[p.id]){const e=Error('This email and code don’t match. Check both, or ask the Epsilon team for a new code.');e.wrong=1;throw e}
-  const me=await open(p.key,f.keys[p.id]);window.epsData(await open(b64d(me.k),f));
+  const me=await open(p.key,f.keys[p.id]);window.epsMe=me.n+' ('+norm(em)+')';window.epsData(await open(b64d(me.k),f));
   el('lw').innerHTML='<i>Logged in as </i>';el('lw').append(me.n);document.body.classList.remove('out')}
  const fromLink=()=>{const m=location.hash.match(/^#code=([a-z0-9-]{8,60})$/i);if(!m)return;history.replaceState(null,'',location.pathname);if(!document.body.classList.contains('out'))return;el('ln').value=m[1];el('lm').textContent='Your code is filled in. Add your email and log in.';el('le').focus()};fromLink();addEventListener('hashchange',fromLink);
  const forget=()=>{for(const s of[sessionStorage,localStorage])try{s.removeItem(K)}catch{}};
@@ -222,7 +222,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 let ed=get('eps-design-edits',{}),NEW=get('eps-design-new',[]);
 const LI=/^https:\/\/([a-z]+\.)?linkedin\.com\//;
 const base=p=>({v:1,i:1,w:0,e:0,st:'',cf:'',sto:'',ct:'',lt:'',so:'',ao:'',pic:'',co:'',wn:'',em:'',mo:'',ro:'',...p}),P=()=>DATA.map(base);
-let CONTACT='',CNAME='',DR=get('eps-draft',null);
+let CONTACT='',CNAME='',FKEY='',INBOX=null,DR=get('eps-draft',null);
 if(DR===null){const k=Object.keys(ed).at(-1);if(NEW.length)DR={...NEW.at(-1),who:'new'};else if(k)DR={...ed[k],who:k}}
 const opt=(o,a)=>`<option value="">${a}</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${E(v)}</option>`).join('');
 const menus=()=>{$('fs').innerHTML=opt(RO,'Any role');$('fa').innerHTML=opt(Object.fromEntries(Object.entries(AREAS).sort((a,b)=>a[0]=='x'?1:b[0]=='x'?-1:a[1]<b[1]?-1:1)),'Any area');$('st').innerHTML=opt(ST,'Choose a stage');$('ah').innerHTML=opt(HP,'Any field')};
@@ -359,7 +359,16 @@ const PASTE='Please paste your profile here before you send (Ctrl+V on a compute
 const mbody=(max)=>{const b=crlf(mtext());return b.length>max?[crlf(PASTE),1]:[b,0]};
 const cpShow=()=>{const on=!!DR&&!!DR.sent;$('cpw').hidden=!on;if(!on)return;$('cpt').hidden=true;$('cpm').textContent='';$('cpl').textContent=CONTACT?'Use one of these. Your details go to '+CONTACT+'.':'Copy your details and send them to the Epsilon team.';$('cpg').hidden=!CONTACT;
  $('cpg').href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(CONTACT)+'&su='+encodeURIComponent(subj())+'&body='+mbody(6000)[0]};
-const send=async()=>{DR.sent=1;put('eps-draft',DR);const ok=copy(mtext());cpShow();
+// Locks the profile so only the directory's owner can open it, then sends it
+const b64u=u=>{let s='';for(const x of new Uint8Array(u))s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const autoSend=async()=>{const C=crypto.subtle,txt=new TextEncoder().encode('Sent by: '+(window.epsMe||'')+'\n'+mtext()),z=new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+ const raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await C.importKey('raw',raw,'AES-GCM',false,['encrypt']),pub=await C.importKey('jwk',INBOX,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+ const w=new Uint8Array(await C.encrypt({name:'RSA-OAEP'},pub,raw)),c=new Uint8Array(await C.encrypt({name:'AES-GCM',iv},k,z)),all=new Uint8Array(268+c.length);all.set(w);all.set(iv,256);all.set(c,268);
+ const link=new URL('data.html',location.href.split('#')[0]).href+'#p=1.'+b64u(all)+'.1';
+ const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FKEY,subject:subj(),from_name:'Epsilon founders',message:DR.n+' sent a profile for approval.\n\nOpen this link to check and approve it:\n'+link})});
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.success)throw Error('send')};
+const send=async()=>{if(FKEY&&INBOX){$('sv').disabled=true;$('ok').textContent='Sending...';try{await autoSend();$('sv').disabled=false;DR.sent=0;put('eps-draft',DR);cpShow();$('ok').textContent='Sent for approval. Your card appears here once it’s approved.';return}catch{$('sv').disabled=false}}
+ DR.sent=1;put('eps-draft',DR);const ok=copy(mtext());cpShow();
  if(!CONTACT){$('ok').textContent='Use the button below to copy your details.';return}
  const[b,long]=mbody(1800);if(long)await ok;location.href='mailto:'+encodeURIComponent(CONTACT).replace('%40','@')+'?subject='+encodeURIComponent(subj())+'&body='+b;
  $('ok').textContent='One more step: press Send in the email that opened.'+(long?' Your details are copied, so paste them into it first.':'')+' Your card appears here once it’s approved.'};
@@ -391,7 +400,7 @@ addEventListener('hashchange',()=>{auto();view(location.hash.slice(1))});
 const F=['q','fs','fa','fc','fl','who','pn','pc','ph','st','co','pl','pv','li','wn1','em','ct','sto','lt','mt','aq','ah','an','aj','ab','ac','al','aw','ae','fso','fao','fco','aho'],hot=window.claude?.hot;
 hot?.snapshot(()=>({f:F.map(i=>$(i).type=='checkbox'?$(i).checked:$(i).value),S,OT,PIC,CH,AE,AP}));
 function start(d){who(get('eps-design-me','new'));if(d?.f&&d.S){who(d.f[5]);fill();F.forEach((i,k)=>{$(i).type=='checkbox'?$(i).checked=d.f[k]:$(i).value=d.f[k]});S=d.S;OT=d.OT;PIC=d.PIC||'';CH=d.CH||'';AE=d.AE||'';AP=d.AP||'';S.h??=[];OT.h??='';showPic();Object.keys(PK).forEach(k=>pick(k));more()}else fill();const v=location.hash.slice(1);if(d?.f&&v=='join'){view('profile');$('hT').textContent='Create your profile'}else view(v);draw()}
-window.epsData=d=>{DATA.splice(0,Infinity,...d.founders);BA.splice(0,Infinity,...d.advisors);LK=d.lock||{};PH=null;CONTACT=d.contact||'';CNAME=d.contactName||'';
+window.epsData=d=>{DATA.splice(0,Infinity,...d.founders);BA.splice(0,Infinity,...d.advisors);LK=d.lock||{};PH=null;CONTACT=d.contact||'';CNAME=d.contactName||'';FKEY=d.formKey||'';INBOX=d.inbox||null;
  for(const[k,o]of Object.entries({'Climate area':AREAS,Skill:SK,Role:RO,'Advisor field':HP,Stage:ST}))if(d.lists[k]&&Object.keys(d.lists[k]).length){for(const c in o)delete o[c];Object.assign(o,d.lists[k])}
  menus();auto();who(DR?DR.who:get('eps-design-me','new'));fill();view(location.hash.slice(1));draw();adv()};
 menus();

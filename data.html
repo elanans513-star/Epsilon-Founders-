@@ -53,7 +53,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px}details>div{display:grid;
 <form id="mf" class="box"><h2>Approve someone</h2><label>Full name<input id="mn" maxlength="80" autocomplete="off"></label><label>Email<input id="me" type="email" maxlength="120" autocomplete="off"></label><div><button class="btn p">Approve</button></div><p id="mr" class="bad" role="alert"></p><p class="note">Each person gets their own code. Approving someone, making a new code or removing someone is published right away. To invite them, send two messages: first “Copy message”, then “Copy code”. Send them to that person only.</p></form>
 <form id="bf" class="box"><h2>Approve many people at once</h2><label>Names and emails<textarea id="bt" rows="5" placeholder="Copy the name and email columns in Excel and paste them here"></textarea></label><div><button class="btn p">Approve all</button></div><p id="br" class="note" role="status"></p></form>
 <div class="bar"><b id="mc"></b><button class="btn" id="ca">Copy everyone’s codes</button></div><table id="mt"></table>
-<div class="box" style="margin-top:26px"><h2>Where new profiles are sent</h2><label>Email<input id="cte" type="email" maxlength="120" autocomplete="off"></label><p class="note">Approved people send their profile to this address. They can see it.</p></div><div class="box"><h2>Phone numbers</h2><label class="ck"><input type="checkbox" id="sh">Show phone numbers to approved people</label><p class="note" id="pn"></p>
+<div class="box" style="margin-top:26px"><h2>Where new profiles are sent</h2><label>Email<input id="cte" type="email" maxlength="120" autocomplete="off"></label><p class="note">Approved people can see this address.</p><label>Automatic sending key<input id="fkey" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Paste the key from Web3Forms"></label><p class="note" id="fks" role="status"></p></div><div class="box"><h2>Phone numbers</h2><label class="ck"><input type="checkbox" id="sh">Show phone numbers to approved people</label><p class="note" id="pn"></p>
 <form id="uf" class="act"><label style="flex:1 1 220px">Access code for the locked phone list<input id="uc" type="password" autocomplete="off"></label><button class="btn" style="align-self:end">Unlock</button></form><p id="ur" class="note" role="status"></p></div></section></div>
 <input type="file" id="xf" accept=".xlsx" hidden></main>
 <dialog id="d" aria-labelledby="dt"></dialog>
@@ -125,7 +125,7 @@ async function connect(){
  if(a.private!==true)throw new Err(0,`Stopped: “${C.pr}” is public. Make it private on GitHub first, so the data isn’t exposed.`);
  const h=await head(C.pr,FILE);sha=h?.sha||null;
  D=h?JSON.parse(h.content?td.decode(b64d(h.content.replace(/\s/g,''))):await(await api(C.pr+'/contents/'+FILE,{raw:1})).text()):{founders:[],advisors:[],lists:{},lock:{},members:[],share:false};
- $('con').hidden=true;$('app').hidden=$('ha').hidden=false;say(h?'':'Connected. Now import your Excel file.');tab('founders')}
+ $('con').hidden=true;$('app').hidden=$('ha').hidden=false;say(h?'':'Connected. Now import your Excel file.');tab('founders');fromLink()}
 const keep=()=>{for(const[s,on]of[[sessionStorage,!$('rem').checked],[localStorage,$('rem').checked]])try{on?s.setItem('eps-data-con',JSON.stringify(C)):s.removeItem('eps-data-con')}catch{}};
 $('con').onsubmit=async e=>{e.preventDefault();C={tk:$('tk').value.trim(),ow:$('ow').value.trim(),pr:$('pr').value.trim(),pb:$('pb').value.trim()};if(!C.tk){$('ce').textContent='Paste your GitHub key first.';return}
  $('ce').textContent='Connecting...';try{await connect();keep();$('tk').value=$('ce').textContent=''}catch(x){$('ce').textContent=x.message}};
@@ -133,8 +133,9 @@ $('out').onclick=()=>{if(dirty&&!confirm('Leave without publishing your changes?
 // ---- What approved people receive ----
 const contact=()=>D.contact||D.members.find(m=>C.ow.toLowerCase().startsWith(m.em.split('@')[0]))?.em||'';
 const forMembers=()=>{const ct=contact();const strip=p=>D.share?p:{...p,wn:'',w:typeof p.w=='string'?'':0};
- return{contact:ct,contactName:(D.members.find(m=>m.em==ct)?.n||'').split(/\s+/)[0],lists:D.lists,founders:D.founders.filter(p=>p.v!==0).map(strip),advisors:D.advisors.map(strip),lock:D.share?D.lock:{}}};
+ return{formKey:D.fk||'',inbox:D.inbox?{kty:'RSA',n:D.inbox.n,e:D.inbox.e,alg:'RSA-OAEP-256',ext:true}:null,contact:ct,contactName:(D.members.find(m=>m.em==ct)?.n||'').split(/\s+/)[0],lists:D.lists,founders:D.founders.filter(p=>p.v!==0).map(strip),advisors:D.advisors.map(strip),lock:D.share?D.lock:{}}};
 $('save').onclick=async()=>{if(busy)return;busy=true;$('save').disabled=true;let step=0;try{
+ if(!D.inbox){const k=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);D.inbox=await crypto.subtle.exportKey('jwk',k.privateKey)}
  say('Saving...');sha=await putFile(C.pr,FILE,JSON.stringify(D),sha,'Update data');step=1;
  say('Locking the copy for approved people...');const enc=await seal(forMembers(),D.members);
  const h=await head(C.pb,OUT);await putFile(C.pb,OUT,JSON.stringify(enc),h?.sha,'Update directory');dirty=false;
@@ -154,12 +155,12 @@ const FF=[['n','Name'],['c','Cohorts, for example: 6 or 1 and 2; 5'],['h','Backg
 const FO=[['mo','Other own role'],['ro','Other role wanted'],['so','Other skill'],['ao','Other climate area'],['sto','Other stage'],['lt','Looking for something else'],['ct','Other cohort']];
 const AF=[['n','Name'],['j','Role and company'],['b','About','area'],['h','Field','many','Advisor field'],['ho','Other field'],['c','Cohort met, for example: 5 or All cohorts'],['li','LinkedIn link'],['w','WhatsApp'],['e','Email (shown to approved people)']];
 const isPic=x=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x||'');
-function edit(p,pre){const isNew=!p,F=T=='founders',fs=F?FF:AF,all=F?[...FF,...FO]:AF;p??=F?{n:'',c:[],s:'',a:'',m:[],r:[],l:0,v:1,src:'sheet'}:{n:'',h:[],c:''};let pic=pre?.pic||p.pic||'';const w={...p,...pre};
+function edit(p,pre,by,done){const isNew=!p,F=T=='founders',fs=F?FF:AF,all=F?[...FF,...FO]:AF;p??=F?{n:'',c:[],s:'',a:'',m:[],r:[],l:0,v:1,src:'sheet'}:{n:'',h:[],c:''};let pic=pre?.pic||p.pic||'';const w={...p,...pre};
  const inp=([k,l,t,o])=>{const v=k=='c'?coh(w.c):w[k]??(k=='v'?1:'');if(t=='area')return`<label>${l}<textarea rows="4" data-k="${k}">${E(v)}</textarea></label>`;
   if(t=='many')return`<fieldset><legend>${l}</legend>${Object.entries(D.lists[o]||{}).map(([c,x])=>`<label class="ck"><input type="checkbox" data-m="${k}" value="${E(c)}" ${[...v].includes(c)?'checked':''}>${E(x)}</label>`).join('')||'<span class="note">Import your Excel file to get the choices.</span>'}</fieldset>`;
   if(t=='one'){const m=typeof o=='string'?{'':'Not set',...D.lists[o]}:o;return`<label>${l}<select data-k="${k}">${Object.entries(m).map(([c,x])=>`<option value="${E(c)}" ${String(v)==c?'selected':''}>${E(x)}</option>`).join('')}</select></label>`}
   return`<label>${l}<input ${t=='month'?'type="month"':''} data-k="${k}" value="${E(v)}"></label>`};
- $('d').innerHTML=`<h2 id="dt">${isNew?(F?'New founder':'New advisor'):E(p.n)}</h2>${pre?`<p class="note">${isNew?'Check the details, then press Keep changes.':'This person is already in the directory. Keep changes updates their profile.'}</p>`:''}<form><div class="act"><span id="pv"></span><button type="button" class="btn" id="pa">Choose picture</button><button type="button" class="btn" id="px">Remove picture</button><input type="file" id="pi" accept="image/*" hidden></div>${fs.map(inp).join('')}${F?`<details><summary>Details for “Other” choices</summary><div>${FO.map(inp).join('')}</div></details>`:''}<p class="bad" id="de" role="alert" style="margin:0"></p><div class="act"><button class="btn p">Keep changes</button><button type="button" class="btn" id="dc">Cancel</button>${isNew?'':'<button type="button" class="btn" id="dd">Delete</button>'}</div></form>`;
+ $('d').innerHTML=`<h2 id="dt">${isNew?(F?'New founder':'New advisor'):E(p.n)}</h2>${pre?`<p class="note">${by?'Sent by '+E(by)+'. ':''}${isNew?'Check the details before you approve.':'This person is already in the directory. Approving updates their profile.'}</p>`:''}<form><div class="act"><span id="pv"></span><button type="button" class="btn" id="pa">Choose picture</button><button type="button" class="btn" id="px">Remove picture</button><input type="file" id="pi" accept="image/*" hidden></div>${fs.map(inp).join('')}${F?`<details><summary>Details for “Other” choices</summary><div>${FO.map(inp).join('')}</div></details>`:''}<p class="bad" id="de" role="alert" style="margin:0"></p><div class="act"><button class="btn p">${pre?'Approve and publish':'Keep changes'}</button><button type="button" class="btn" id="dc">Cancel</button>${isNew?'':'<button type="button" class="btn" id="dd">Delete</button>'}</div></form>`;
  const show=()=>{$('pv').innerHTML=isPic(pic)?`<img class="ph" src="${pic}" alt="">`:'';$('px').hidden=!pic};show();$('d').showModal();$('d').scrollTop=0;
  $('dc').onclick=()=>$('d').close();$('px').onclick=()=>{pic='';show()};$('pa').onclick=()=>$('pi').click();
  $('pi').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const m=new Image();m.src=u;await m.decode();const z=Math.min(m.naturalWidth,m.naturalHeight),c=document.createElement('canvas');c.width=c.height=176;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,176,176);x.drawImage(m,(m.naturalWidth-z)/2,(m.naturalHeight-z)/2,z,z,0,0,176,176);pic=c.toDataURL('image/jpeg',.8);show()}catch{$('de').textContent='That picture couldn’t be opened. Try a JPG or PNG.'}URL.revokeObjectURL(u)};
@@ -171,7 +172,7 @@ function edit(p,pre){const isNew=!p,F=T=='founders',fs=F?FF:AF,all=F?[...FF,...F
   const cs=v.c.split(';').map(x=>x.trim()).filter(Boolean),num=x=>/^1( and 2)?$|^2$/.test(x)?1:/^other$/i.test(x)?0:/^\d+$/.test(x)?+x:NaN;
   if(F){v.c=cs.map(num);if(!v.c.length||v.c.some(isNaN))return bad('Please write the cohort as a number, 1 and 2, or Other.','c');v.l=+v.l;v.v=+v.v;v.w=+!!v.wn;v.e=+!!v.em}
   else{v.c=/^all/i.test(v.c)?'all':cs.length?num(cs[0]):'';if(Number.isNaN(v.c))return bad('Please write the cohort as a number or All cohorts.','c')}
-  Object.assign(p,v,{pic});if(isNew){p.id=(F?'n':'a')+Date.now();D[T].push(p)}$('d').close();touch();draw()}}
+  Object.assign(p,v,{pic});if(isNew){p.id=(F?'n':'a')+Date.now();D[T].push(p)}done?.();touch();draw();$('d').close()}}
 // ---- Profiles people send by email ----
 const thisMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const PL={'Profile ID':'id','Name':'n','Cohort':'c','Other cohort':'ct','Role':'m','Other role':'mo','Skills':'s','Other skill':'so','Climate areas':'a','Other climate area':'ao','Stage':'st','Other stage':'sto','Company or project':'co','Looking for a co-founder':'l','Looking for something else':'lt','Roles wanted':'r','Other role wanted':'ro','LinkedIn':'li','WhatsApp':'wn','Email':'em','Show my profile':'v','About me':'h'},LN={m:'Role',r:'Role',s:'Skill',a:'Climate area',st:'Stage'};
@@ -185,11 +186,19 @@ function readProfiles(x){x=x.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
  for(const f in LN)if(f in o){const c=o[f].split(';').map(s=>s.trim().toLowerCase()).filter(Boolean).map(s=>Object.entries(D.lists[LN[f]]||{}).find(([c,v])=>v.toLowerCase()==s||c.toLowerCase()==s)?.[0]).filter(Boolean);o[f]=f=='st'?c[0]||'':f=='m'||f=='r'?c:c.join('')}
  if('c'in o)o.c=[/^1( and 2)?$|^2$/.test(o.c)?1:+o.c||0];if('l'in o)o.l=({yes:1,other:2})[o.l.toLowerCase()]||0;o.v=/^no/i.test(o.v||'')?0:1;return o.n?[o]:[]}
 $('pro').onclick=()=>{$('prf').hidden=!$('prf').hidden;$('pre').textContent='';if(!$('prf').hidden)$('prt').focus()};$('prx').onclick=()=>{$('prf').hidden=true;$('prt').value=''};
-$('prf').onsubmit=e=>{e.preventDefault();let L=[];try{L=readProfiles($('prt').value)}catch{}
- if(!L.length){$('pre').textContent='No profile found. Copy everything from “EPSILON PROFILE” to “END OF PROFILE”.';return}
- $('pre').textContent='';$('prt').value='';$('prf').hidden=true;
- const next=()=>{const o=L.shift();if(!o)return;const{id,...pre}=o,p=D.founders.find(x=>x.id==id)||D.founders.find(x=>norm(x.n)==norm(o.n));
-  for(const k of['wn','em'])if(!pre[k])delete pre[k];if(p&&pre.c&&p.c?.at(-1)===pre.c.at(-1))delete pre.c;pre.cf=thisMonth();edit(p,pre);$('d').addEventListener('close',()=>setTimeout(next),{once:true})};next()};
+const LINK=/#p=1\.([\w\s=-]+?)\.1/;
+async function openLocked(x){const m=x.match(LINK);if(!m||!D.inbox)return'';const u=b64d(m[1].replace(/[\s=]/g,'').replace(/-/g,'+').replace(/_/g,'/')),S=crypto.subtle,k=await S.importKey('jwk',D.inbox,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+ const raw=await S.decrypt({name:'RSA-OAEP'},k,u.slice(0,256)),z=await S.decrypt({name:'AES-GCM',iv:u.slice(256,268)},await aes(raw,['decrypt']),u.slice(268));return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+let PEND=location.hash;
+async function fromLink(){const h=PEND;PEND='';if(!LINK.test(h)||!D)return;history.replaceState(null,'',location.pathname);if($('d').open)$('d').close();
+ try{review(await openLocked(h))}catch{say('This approval link couldn’t be opened. Ask the person to send their profile again.',1)}}
+addEventListener('hashchange',()=>{PEND=location.hash;if(D)fromLink()});
+$('prf').onsubmit=async e=>{e.preventDefault();let x=$('prt').value;if(LINK.test(x))try{x=await openLocked(x)}catch{x=''}if(review(x)){$('prt').value='';$('prf').hidden=true}};
+function review(x){let L=[],ok=0;try{L=readProfiles(x)}catch{}const by=x.match(/^Sent by: (.+)$/m)?.[1]||'';
+ if(!L.length){$('pre').textContent='No profile found. Copy the whole email, including the link.';return false}
+ $('pre').textContent='';
+ const next=()=>{const o=L.shift();if(!o){if(ok)$('save').click();return}const{id,...pre}=o,p=D.founders.find(x=>x.id==id)||D.founders.find(x=>norm(x.n)==norm(o.n));
+  for(const k of['wn','em'])if(!pre[k])delete pre[k];if(p&&pre.c&&p.c?.at(-1)===pre.c.at(-1))delete pre.c;pre.cf=thisMonth();edit(p,pre,by,()=>ok=1);$('d').addEventListener('close',()=>setTimeout(next),{once:true})};next();return true}
 // ---- Excel ----
 $('imp').onclick=()=>$('xf').click();
 $('xf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n,X;try{X=await readXlsx(await f.arrayBuffer());n=toData(X)}catch(x){say(x.message=='sheets'?'That file has no sheet called Founders.':'That file couldn’t be read. Choose an .xlsx file.',1);return}
@@ -200,7 +209,7 @@ $('xf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
  say(`Imported ${n.founders.length} founders and ${n.advisors.length} advisor${n.advisors.length==1?'':'s'}. `+(ap?`Approved ${ap} ${ap==1?'person':'people'}. `:'')+'Not published yet.'+(n.bad.length?' Skipped values that aren’t in Lists: '+n.bad.join(', ')+'.':''))};
 // ---- Approved people ----
 function members(){$('mc').textContent=D.members.length+' approved';$('ca').hidden=!D.members.length;$('mt').innerHTML=D.members.length?`<thead><tr><th>Name</th><th>Personal code</th><th></th></tr></thead><tbody>`+D.members.map((m,i)=>`<tr><td><b>${E(m.n)}</b><br>${E(m.em)}</td><td><code>${E(m.code)}</code></td><td><div class="act"><button class="btn" data-a="copy" data-i="${i}">1. Copy message</button><button class="btn" data-a="one" data-i="${i}">2. Copy code</button><button class="btn" data-a="code" data-i="${i}">New code</button><button class="btn" data-a="del" data-i="${i}">Remove</button></div></td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nobody is approved yet. Start with yourself.</td></tr></tbody>';
- $('cte').value=contact();$('sh').checked=D.share;const k=D.founders.filter(p=>p.wn).length+D.advisors.filter(p=>p.w).length;$('pn').textContent=`${k} readable number${k==1?'':'s'} in your data.`+(D.lock.d?' There is also a locked list, which your access code opens.':'');$('uf').hidden=!D.lock.d}
+ $('cte').value=contact();$('fkey').value=D.fk||'';$('fks').textContent=D.fk?'On. Profiles are emailed to you by themselves.':'Off. People have to send the email themselves.';$('sh').checked=D.share;const k=D.founders.filter(p=>p.wn).length+D.advisors.filter(p=>p.w).length;$('pn').textContent=`${k} readable number${k==1?'':'s'} in your data.`+(D.lock.d?' There is also a locked list, which your access code opens.':'');$('uf').hidden=!D.lock.d}
 $('mf').onsubmit=e=>{e.preventDefault();const n=$('mn').value.trim(),em=norm($('me').value),bad=t=>$('mr').textContent=t;if(!n)return bad('Please add a name.');if(!/^\S+@\S+\.\S+$/.test(em))return bad('Please add a full email address.');if(D.members.some(m=>m.em==em))return bad('That email is already approved.');bad('');D.members.push({n,em,code:newCode()});$('mf').reset();touch();members();$('save').click()};
 // One row per person: any cell with an email, plus the name next to it.
 const people=rows=>rows.map(r=>{const c=r.map(x=>String(x).trim()).filter(Boolean),i=c.findIndex(x=>/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(x));return i<0?null:{em:norm(c[i]),n:c.filter((x,j)=>j!=i&&/\p{L}{2}/u.test(x)&&!/@|https?:/.test(x))[0]||c[i].split('@')[0]}}).filter(Boolean);
@@ -212,6 +221,7 @@ $('mt').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;cons
  if(b.dataset.a=='one'){try{await navigator.clipboard.writeText(m.code);b.textContent='Copied'}catch{prompt('Copy this code:',m.code)}return}
  if(b.dataset.a=='code'&&confirm(`Make a new code for ${m.n}? The old one stops working. This also publishes any other changes you made.`)){m.code=newCode();touch();members();$('save').click()}
  if(b.dataset.a=='del'&&confirm(`Remove ${m.n}? They won’t be able to log in. This also publishes any other changes you made.`)){D.members.splice(b.dataset.i,1);touch();members();$('save').click()}};
+$('fkey').onchange=()=>{const x=$('fkey').value.trim().toLowerCase();if(x&&!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x)){$('fks').textContent='That doesn’t look like a Web3Forms key. It has 36 characters, with dashes.';return}D.fk=x;touch();members();$('fks').textContent+=' Press Save and publish to finish.'};
 $('cte').onchange=()=>{const x=norm($('cte').value);if(x&&!/^\S+@\S+\.\S+$/.test(x)){$('cte').value=contact();return}D.contact=x;touch();$('cte').value=contact()};
 $('sh').onchange=()=>{D.share=$('sh').checked;touch()};
 $('uf').onsubmit=async e=>{e.preventDefault();$('ur').textContent='Checking...';try{const k=await crypto.subtle.importKey('raw',te.encode($('uc').value.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64d(D.lock.s),iterations:600000},k,{name:'AES-GCM',length:256},false,['decrypt']),N=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(D.lock.iv)},key,b64d(D.lock.d))));let c=0;
