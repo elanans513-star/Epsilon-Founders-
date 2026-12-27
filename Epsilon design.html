@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epsilon founders</title>
+<meta name="claude:search" content="A searchable founder directory and co-founder finder for a climate startup community. People filter by the role they need, climate area, cohort and who is looking for a co-founder, open a profile, find advisors by field, message each other, and create or edit their own profile. White page with a deep teal search band and magenta accents. Also called a member directory or founder matching app prototype.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071e26);--ink:light-dark(#101820,#eef6f8);--mut:light-dark(#53626a,#a5bac2);--line:light-dark(#d5dee2,#23434f);--card:light-dark(#fff,#0c2a35);--band:#0b4353;--hot:light-dark(#c4007f,#ff6cc4);--soft:light-dark(#e6f1f4,#12394700)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #ff6cc4;outline-offset:2px}
+.btn{min-height:44px;padding:8px 20px;border-radius:99px;border:1.5px solid var(--ink);background:none;font-weight:500;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.btn.p{background:#c4007f;border-color:#c4007f;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--band);color:#fff;padding-block:18px 30px}
+nav{display:flex;gap:8px;justify-content:flex-end;margin-bottom:20px;flex-wrap:wrap}
+nav button{min-height:44px;padding:6px 18px;border-radius:99px;border:1.5px solid #ffffff80;background:none;color:#fff;font-weight:500}
+@media(max-width:480px){nav{gap:6px;flex-wrap:nowrap;justify-content:space-between}nav button{padding:6px 11px;font-size:15px;white-space:nowrap}}
+nav button[aria-current=page]{background:#fff;color:#0b4353;border-color:#fff}
+h1{font-size:clamp(32px,5.4vw,50px)}
+.top p{margin:10px 0 22px;max-width:60ch;color:#d5e8ed}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.f label{display:grid;gap:5px;font-size:14px;color:#d5e8ed}
+.fo{display:grid;gap:10px;align-content:start}.f .q{grid-column:1/-1}
+.f input[type=search],.f select{width:100%;height:48px;border:0;border-radius:12px;background:#fff;color:#101820;padding:0 14px;color-scheme:light}
+.ck{display:inline-flex!important;grid-auto-flow:column;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:#c4007f;flex:none}
+.top .ck{color:#fff;font-size:16px;margin-top:12px}
+@media(max-width:760px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.f .r{grid-column:1/-1}}
+</style>
+<header class="top"><div class="w">
+<nav><button id="nFind" data-v="find">Find people</button><button id="nMessages" data-v="messages">Messages</button><button id="nProfile" data-v="profile">My profile</button></nav>
+<div id="hFind"><div class="sg"><button type="button" data-v="find" aria-pressed=true>Founders</button><button type="button" data-v="advisors" aria-pressed=false>Advisors</button></div><h1>Find your co-founder</h1>
+<p>Everyone from Epsilon, in one place.</p>
+<div class="f">
+<label class="q">Search by name, company, skill or keyword<input id="q" type="search" placeholder="Try: materials, SolarEdge, machine learning" autocomplete="off"></label>
+<div class="r fo"><label>I’m looking for a<select id="fs"></select></label><label id="fsow" hidden>Type what you need<input id="fso" type="search" maxlength="60" placeholder="For example, regulation" autocomplete="off"></label></div>
+<div class="fo"><label>Climate area<select id="fa"></select></label><label id="faow" hidden>Type what you need<input id="fao" type="search" maxlength="60" placeholder="For example, oceans" autocomplete="off"></label></div>
+<div class="fo"><label>Cohort<select id="fc"></select></label><label id="fcow" hidden>Type what you need<input id="fco" type="search" maxlength="60" placeholder="For example, mentor" autocomplete="off"></label></div>
+</div>
+<label class="ck"><input id="fl" type="checkbox">Only people looking for a co-founder</label></div>
+<div id="hAdvisors" hidden><div class="sg"><button type="button" data-v="find" aria-pressed=false>Founders</button><button type="button" data-v="advisors" aria-pressed=true>Advisors</button></div><h1>Find an advisor</h1>
+<p>Mentors and speakers from the cohort sessions, ready for a direct question.</p>
+<div class="f"><label class="q">Search by name, company or keyword<input id="aq" type="search" placeholder="Try: grants, investing, materials" autocomplete="off"></label>
+<div class="r fo"><label>Field<select id="ah"></select></label><label id="ahow" hidden>Type what you need<input id="aho" type="search" maxlength="60" placeholder="For example, law" autocomplete="off"></label></div></div></div>
+<div id="hAddadvisor" hidden><h1 id="aT">Add an advisor</h1><p>For the Epsilon team. In the finished app, only they could add or change advisors.</p></div>
+<div id="hMessages" hidden><h1>Messages</h1><p>Write to another founder without needing their phone number. In this prototype, messages are saved here but not delivered.</p></div>
+<div id="hReminder" hidden><h1>The six-month check</h1><p>A preview of the message founders would get. Nothing is sent from this prototype.</p></div>
+<div id="hProfile" hidden><h1 id="hT">My profile</h1><p>You decide what other founders see. In the finished app you'd sign in with a code sent to your phone.</p></div>
+</div></header>
+<style>
+main section{scroll-margin-top:800px}
+main{padding-block:22px 48px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;min-height:44px}
+.bar b{font:700 20px "Space Grotesk",sans-serif}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.c{display:flex;flex-direction:column;gap:10px;text-align:start;border:1.5px solid var(--line);border-radius:20px;background:var(--card);padding:18px;width:100%}
+.c:hover{border-color:var(--hot)}
+.c h3{font-size:21px}.c .m{color:var(--mut);font-size:14px}
+.l{color:var(--hot);font-weight:600;font-size:14px}
+.av{width:54px;height:54px;border-radius:50%;flex:none;display:inline-grid;place-items:center;background:#0b4353;color:#fff;font:700 18px "Space Grotesk",sans-serif;object-fit:cover}
+.hd{display:flex;gap:12px;align-items:center}.hd .m{display:block}.av.b{width:88px;height:88px;font-size:28px}
+.up{display:flex;gap:16px;align-items:center}.up>span{flex:none;display:flex}.up>div{display:flex;flex-wrap:wrap;gap:8px}.up .note{flex-basis:100%}.up .note:empty{display:none}fieldset .up label.btn{display:inline-flex}.vh{position:absolute;opacity:0;width:1px!important;min-height:0!important;height:1px;padding:0!important}#pf1:focus-visible{outline:none}.up:has(#pf1:focus-visible) label{outline:3px solid #ff6cc4;outline-offset:2px}
+.mb{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding-top:12px}.ml{display:grid;gap:8px;align-content:start}
+.mi{display:flex;gap:12px;align-items:center;text-align:start;width:100%;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:10px 14px}.mi[aria-current=true]{border-color:var(--hot)}.mi>span:last-child{flex:1}.mi b,.mi .m{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi .m{font-size:14px;color:var(--mut)}
+.th{border:1.5px solid var(--line);border-radius:20px;background:var(--card);padding:18px;display:grid;gap:16px;align-content:start}.tt{display:grid;gap:12px;justify-items:start}.tt .hd b{font:700 20px "Space Grotesk",sans-serif}#mk{display:none}
+.lg{display:grid;gap:10px;max-height:46vh;overflow-y:auto;align-content:start}.bu{max-width:82%;border-radius:18px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;justify-self:start;border:1.5px solid var(--line)}.bu.me{justify-self:end;background:var(--band);color:#fff;border-color:var(--band)}.bu small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+#mf{display:grid;gap:10px}#mf label{font-weight:500}#mt{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}
+@media(max-width:760px){.mb{grid-template-columns:1fr}#mk{display:inline-flex}.mb.on .ml,.mb:not(.on) .th{display:none}}
+#cpt{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;font-size:13px}
+#uf{display:grid;gap:10px;justify-items:start}#uc{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 14px}
+.sg{display:inline-flex;background:#ffffff1f;border-radius:99px;padding:4px;margin-bottom:18px}.sg button{min-height:44px;border:0;border-radius:99px;background:none;color:#fff;padding:6px 22px;font-weight:600}.sg [aria-pressed=true]{background:#fff;color:#0b4353}
+.rl{max-width:680px;margin-top:36px;padding-top:26px;border-top:1.5px solid var(--line)}.rl h2{font-size:24px}.rl p{margin:8px 0 16px}
+.rm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;padding-top:12px}@media(max-width:760px){.rm{grid-template-columns:1fr;gap:20px}}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.tl li{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;color:var(--mut)}.tl b{display:block;color:var(--ink)}.tl .on{border-color:var(--hot);border-width:2.5px}
+.msg{border:1.5px solid var(--line);border-radius:20px 20px 20px 4px;background:var(--card);padding:18px 20px;overflow-wrap:anywhere}.msg p{margin:0 0 10px}.msg p:last-child{margin:0}
+.h{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.am{font-weight:600}
+.t{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.t span{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px}
+.t .s{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.none{padding:40px 0;max-width:50ch}
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:26px;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#04161dcc}
+#x{float:right;width:44px;height:44px;margin:-10px -10px 0 10px;border:0;border-radius:50%;background:none;display:grid;place-items:center}#x:hover{background:var(--line)}
+dialog h2{font-size:30px;margin-bottom:4px}dialog h3{font:600 14px Poppins,sans-serif;color:var(--mut);margin:18px 0 6px}
+dialog p{margin:0}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.note{font-size:14px;color:var(--mut)}
+.pf{max-width:680px;display:grid;gap:20px}.pf>label{display:grid;gap:6px;font-weight:500}
+.pf input:not([type=checkbox]),.pf select,.pf textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;font-weight:400}
+fieldset{border:1.5px solid var(--line);border-radius:16px;padding:12px 18px;margin:0}legend{font-weight:600;padding:0 6px}
+fieldset{display:grid;gap:14px;padding:14px 18px 20px}fieldset>*,.pk{margin:0}fieldset label,.pk label{display:grid;gap:6px;font-weight:500}.pk,#nw{display:grid;gap:10px}
+.chs{display:flex;flex-wrap:wrap;gap:8px}.ch{min-height:44px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);padding:4px 16px;font-size:15px;display:inline-flex;gap:10px;align-items:center}.ch span{font-size:22px;line-height:1}
+.o{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 14px}
+footer{border-top:1.5px solid var(--line);padding-block:20px 40px;font-size:14px;color:var(--mut)}
+</style>
+<main class="w">
+<section id="find"><div class="bar"><b id="n" aria-live="polite"></b><button class="btn" id="clr">Clear filters</button></div><p class="note" id="hint" style="margin:-8px 0 16px"></p><div class="g" id="g"></div></section>
+<section id="profile" hidden><form class="pf" id="pf">
+<input type="hidden" id="who" value="new">
+<fieldset><legend>About me</legend>
+<div class="up"><span id="pp"></span><div><label class="btn" for="pf1" id="pfl">Upload a picture</label><input type="file" id="pf1" accept="image/*" class="vh"><button type="button" class="btn" id="prm" hidden>Remove</button><p class="note" id="pm1" role="status"></p></div></div>
+<label>Name<input id="pn" maxlength="60" autocomplete="off" placeholder="Your full name"></label>
+<div id="ex" hidden><p class="note" id="exn"></p><button class="btn" type="button" id="exb">Use my existing details</button></div>
+<label>Cohort number<select id="pc"></select></label>
+<label id="cow" hidden>Other cohort<input id="ct" maxlength="60" placeholder="Type it here" autocomplete="off"></label>
+<label>A bit about me<textarea id="ph" rows="6" maxlength="1000" placeholder="Anything you like: your background, what you enjoy, what people can ask you about"></textarea></label></fieldset>
+<fieldset><legend>My role and skills</legend>
+<div class="pk" id="pk-m"></div><div class="pk" id="pk-s"></div><div class="pk" id="pk-a"></div></fieldset>
+<fieldset><legend>What I’m doing now</legend>
+<label>Stage<select id="st"></select></label>
+<label id="stw" hidden>Other stage<input id="sto" maxlength="60" placeholder="Type it here" autocomplete="off"></label>
+<label>Company or project name, if there is one<input id="co" maxlength="60" autocomplete="off"></label></fieldset>
+<fieldset><legend>What I’m looking for</legend>
+<label>Looking for a co-founder?<select id="pl"><option value="1">Yes</option><option value="0">Not right now</option><option value="2">Other</option></select></label>
+<label id="ltw" hidden>What I’m looking for<input id="lt" maxlength="80" placeholder="Type it here" autocomplete="off"></label>
+<div class="pk" id="pk-r"></div></fieldset>
+<fieldset><legend>How to reach me</legend>
+<label>LinkedIn link<input id="li" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/..." autocomplete="off"></label>
+<label>WhatsApp number<input id="wn1" type="tel" maxlength="20" autocomplete="off"></label>
+<label>Email<input id="em" type="email" maxlength="100" autocomplete="off"></label>
+<p class="note">Whatever you add here shows on your card. Leave a box empty if you’d rather not share it.</p></fieldset>
+<fieldset><legend>Who can see my profile</legend><label>My profile<select id="pv"><option value="1">Show it to other founders</option><option value="0">Hide it</option></select></label></fieldset>
+<p id="ok" role="status" class="l"></p>
+<div class="act" style="margin:0"><button class="btn p" id="sv">Save my profile</button><button class="btn" type="button" id="rst">Undo my changes</button><button class="btn" type="button" id="nwb">Start a new profile</button></div></form>
+<div class="rl" id="cpw" hidden><h2>Send the profiles you created</h2><p id="cpl"></p><button class="btn p" type="button" id="cpb">Copy profiles</button><p class="note" id="cpm" role="status"></p><textarea id="cpt" rows="4" readonly hidden aria-label="Copied profiles"></textarea></div>
+<div class="rl"><h2>Keeping profiles up to date</h2><p>Every six months, each founder gets a short message to check that their profile is still right.</p><button class="btn" type="button" id="gor">See the reminder</button></div></section>
+<section id="advisors" hidden><div class="bar"><b id="an0" aria-live="polite"></b><button class="btn" type="button" id="aa">Add an advisor</button></div><p class="note" id="as" style="margin:-8px 0 16px"></p><div class="g" id="ag"></div></section>
+<section id="addadvisor" hidden><form class="pf" id="af">
+<fieldset><legend>About the advisor</legend>
+<div class="up"><span id="ap"></span><div><label class="btn" for="apf" id="apl">Upload a picture</label><input type="file" id="apf" accept="image/*" class="vh"><button type="button" class="btn" id="arm" hidden>Remove</button><p class="note" id="apm" role="status"></p></div></div>
+<label>Name<input id="an" maxlength="60" autocomplete="off" placeholder="Full name"></label>
+<label>Role and company<input id="aj" maxlength="90" autocomplete="off" placeholder="For example, partner at a climate fund"></label>
+<label>A bit about them<textarea id="ab" rows="5" maxlength="1000"></textarea></label>
+<div class="pk" id="pk-h"></div>
+<label>Which cohort did they meet?<select id="ac"></select></label></fieldset>
+<fieldset><legend>How to reach them</legend>
+<label>LinkedIn link<input id="al" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/..." autocomplete="off"></label>
+<label>WhatsApp number<input id="aw" type="tel" maxlength="20" autocomplete="off"></label>
+<label>Email<input id="ae" type="email" maxlength="100" autocomplete="off"></label>
+<p class="note">Whatever you add here is visible to every founder. Check with the advisor first.</p></fieldset>
+<p id="ao" role="status" class="l"></p>
+<div class="act" style="margin:0"><button class="btn p">Save advisor</button><button class="btn" type="button" id="ax">Cancel</button><button class="btn" type="button" id="ad" hidden>Delete advisor</button></div></form></section>
+<section id="messages" hidden><div class="mb" id="mb"><div class="ml" id="ml"></div><div class="th" id="th"><div class="tt"><button class="btn" type="button" id="mk">All messages</button><div class="hd" id="mh"></div></div><div class="lg" id="lg" role="log" aria-label="Conversation"></div><form id="mf"><label for="mt">Your message</label><textarea id="mt" rows="3" maxlength="2000"></textarea><div class="act" style="margin:0"><button class="btn p">Send</button><button class="btn" type="button" id="mx">Delete conversation</button></div><p class="note" id="ms" role="status"></p></form></div></div></section>
+<section id="reminder" hidden><div class="rm"><div><ol class="tl" id="tl"></ol></div><div><div class="msg" id="msg" aria-live="polite"></div><div class="act" id="ract"></div></div></div></section>
+</main>
+<dialog id="d" aria-labelledby="dn"></dialog>
+<footer class="w">Prototype. Profiles, advisors and messages you create here are saved only in this browser. The black skill tags were suggested from each person's background. Founders still need to confirm those, and whether they're still looking for a co-founder.</footer>
+<script>
+{
+/* FOUNDERS: made-up examples. Real data is in "Epsilon data.xlsx". */
+const DATA=[{"id":"sf1","n":"Tamar Sample","c":[5],"h":"Example profile. A short background goes here.","s":"S","a":"EX","r":["CEO","CBO"],"l":1,"li":"","q":"What this founder wants in a partner goes here.","src":"card","m":["CTO"],"mo":"","ro":"","cf":"2026-12"},
+{"id":"sf2","n":"Daniel Sample","c":[6],"h":"Example profile with a different role and skills.","s":"BO","a":"MF","r":["CTO"],"l":1,"li":"","q":"Example text.","src":"card","m":["CEO"],"mo":"","ro":"","cf":"2026-12"},
+{"id":"sf3","n":"Rona Sample","c":[7],"h":"Example profile of someone who is not looking right now.","s":"TP","a":"CR","r":[],"l":0,"li":"","q":"","src":"card","m":[],"mo":"","ro":"","cf":"2026-12"}];
+const AREAS={...{"E": "Energy", "M": "Mobility", "I": "Industry", "X": "Materials", "N": "Mining", "F": "Food & agriculture", "A": "Adaptation", "C": "Carbon", "R": "Remote sensing", "W": "Water", "Z": "Circular economy", "U": "Cities & buildings", "P": "Physical AI & robotics", "Q": "Quantum & space", "$": "Climate finance"},x:'Other'};
+const SK={B:'Business',T:'Technology',S:'Science',P:'Product',O:'Operations',x:'Other'};
+const RO={CEO:'CEO',CTO:'CTO',COO:'COO',CBO:'CBO (business)',CSO:'CSO (science)',CPO:'CPO (product)','R&D':'R&D',Other:'Other'};
+const HINT={CEO:'B',CTO:'T',COO:'O',CBO:'B',CSO:'S',CPO:'P','R&D':'S'};
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let ed=get('eps-design-edits',{}),NEW=get('eps-design-new',[]);
+const LI=/^https:\/\/([a-z]+\.)?linkedin\.com\//;
+const base=p=>({v:1,i:1,w:0,e:0,st:'',cf:'',sto:'',ct:'',lt:'',so:'',ao:'',pic:'',co:'',wn:'',em:'',mo:'',ro:'',...p}),P=()=>[...NEW,...DATA.filter(p=>!NEW.some(x=>x.id==p.id))].map(p=>({...base(p),...(ed[p.id]||{})}));
+const opt=(o,a)=>`<option value="">${a}</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${E(v)}</option>`).join('');
+$('fs').innerHTML=opt(RO,'Any role');$('fa').innerHTML=opt(Object.fromEntries(Object.entries(AREAS).sort((a,b)=>a[0]=='x'?1:b[0]=='x'?-1:a[1]<b[1]?-1:1)),'Any area');
+const av=(p,b='')=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.pic)?`<img class="av ${b}" src="${p.pic}" alt="">`:`<span class="av ${b}" aria-hidden="true">${E(p.n.trim().split(/\s+/).filter(Boolean).map(w=>[...w][0]).filter((_,i,a)=>!i||i==a.length-1).join('').toUpperCase()||'?')}</span>`;
+/* LOCKED PHONE NUMBERS: removed */
+const LK={s:"",iv:"",d:""};let PH=null;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(c){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(c.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(LK.s),iterations:600000},k,{name:'AES-GCM',length:256},false,['decrypt']);PH=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(LK.iv)},key,b64(LK.d))));try{sessionStorage.setItem('eps-design-k',c)}catch{}}
+const auto=async()=>{const m=location.hash.match(/^#k-([a-z0-9]{12})$/);let c=m?.[1];if(!c)try{c=sessionStorage.getItem('eps-design-k')}catch{}if(c&&!PH)try{await unlock(c)}catch{}};
+auto();
+const ask=cb=>{$('wn').innerHTML='<form id="uf"><label for="uc">Phone numbers are for Epsilon people only. Enter the access code to see them.</label><input id="uc" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn p">Unlock</button><span id="um" role="status"></span></form>';$('uc').focus();$('uf').onsubmit=async e=>{e.preventDefault();$('um').textContent='Checking...';try{await unlock($('uc').value);$('d').close();cb()}catch{$('um').textContent=globalThis.crypto?.subtle?'That code isn’t right. Try again.':'This browser can’t unlock the numbers.'}};};
+const shared=p=>{const o=DATA.find(x=>x.id==p.id);return o&&o.w?o.wn:''};
+const own=p=>p.src=='new'&&DATA.some(x=>x.id==p.id);
+const conf=p=>p.cf?'Confirmed in '+new Date(p.cf+'-15T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'';
+const mon=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const coh=p=>p.c[0]===0?(p.ct||'Other cohort'):'Cohort '+p.c.map(c=>c==1?'1 and 2':c).join(', also ');
+const rl=(a,o)=>a.map(x=>x=='Other'?(o||'other'):x).join(', ');
+const look=p=>!p.l?'':p.l==2?'Looking for: '+(p.lt||'something else'):p.r.length?'Looking for: '+rl(p.r,p.ro):'Looking for a co-founder';
+const am=p=>p.m.length?'I am: '+rl(p.m,p.mo):'';
+const fit=(p,s)=>p.m.includes(s)?2:!p.m.length&&HINT[s]&&(p.s.includes(HINT[s])||s=='R&D'&&/r&d|research/i.test(p.h))?1:0;
+const tags=p=>[...p.s].map(s=>`<span class="s">${E(s=='x'&&p.so||SK[s])}</span>`).join('')+[...p.a].map(a=>`<span>${E(a=='x'&&p.ao||AREAS[a])}</span>`).join('');
+const text=p=>[p.n,p.h,p.q,...p.r,...p.m,p.mo,p.ro,p.co,p.so,p.ao,p.ct,p.lt,p.sto,...[...p.s].map(s=>SK[s]),...[...p.a].map(a=>AREAS[a])].join(' ').toLowerCase();
+const wd2=i=>$(i).value.toLowerCase().split(/\s+/).filter(Boolean),has=(i,...h)=>{const x=h.join(' ').toLowerCase();return wd2(i).every(w=>x.includes(w))};
+const shw=(i,on)=>{$(i+'w').hidden=!on};
+function draw(){
+ shw('fso',$('fs').value=='Other');shw('fao',$('fa').value=='x');shw('fco',$('fc').value==='0');
+ const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),s=$('fs').value,a=$('fa').value,c=$('fc').value;
+ const R=P().filter(p=>p.v&&(!s||(s=='Other'?has('fso',p.mo,p.h):fit(p,s)))&&(!a||(a=='x'?has('fao',p.ao,p.h):p.a.includes(a)))&&(!c||(c==='0'?(wd2('fco').length?has('fco',p.ct,p.h):p.c.includes(0)):p.c.includes(+c)))&&(!$('fl').checked||p.l==1)&&w.every(x=>text(p).includes(x)));
+ const bl=p=>+(!p.h&&!p.cf);R.sort((x,y)=>bl(x)-bl(y)||x.n.localeCompare(y.n,'en',{sensitivity:'base'}));
+ const os=s=='Other',fz=p=>os?+(!!wd2('fso').length&&!!p.mo&&has('fso',p.mo)):fit(p,s);if(s)R.sort((x,y)=>fz(y)-fz(x));
+ $('n').textContent=R.length+(R.length==1?' founder':' founders');
+ const sure=R.filter(p=>s&&fit(p,s)==2).length;$('hint').textContent=!s?'':os?(wd2('fso').length?'Founders who mention this in their role or background.':'Type the role you need above, and the list will narrow down.'):`${sure} ${sure==1?'says':'say'} they are ${s=='R&D'?'in':'a'} ${s}. The other ${R.length-sure} are possible matches, based on their background.`;
+ $('clr').hidden=!(w.length||s||a||c||$('fl').checked);
+ $('g').innerHTML=R.map(p=>`<button class="c" data-id="${p.id}"><span class="hd">${av(p)}<span><h3>${E(p.n)}</h3><span class="m">${E(coh(p))}</span></span></span><span class="${p.m.length?'am':'m'}">${am(p)?E(am(p)):s&&!os?'Possible '+s+', based on background':'I am: not added yet'}</span><span dir="auto" class="h">${E(p.h||'Hasn’t added a background yet')}</span>${p.l?`<span class="l">${E(look(p))}</span>`:''}<span class="t">${tags(p)}</span>${p.cf?`<span class="m">${conf(p)}</span>`:''}</button>`).join('')||'<p class="none">No one matches all of these filters. Try removing one, or search for a broader word.</p>';
+}
+function open(id){
+ const p=P().find(x=>x.id==id);if(!p)return;
+ const li=LI.test(p.li)?p.li:'',wd=(p.w?p.wn.replace(/\D/g,'').replace(/^0(?!0)/,'972').replace(/^00/,''):'')||shared(p)||((!p.cf||own(p))&&PH?.[p.id])||'',st=[({idea:'Exploring ideas',have:'Has an idea, no company yet',build:'Building a product',raised:'Raised funding',sell:'Selling to customers',job:'Working at a company',other:p.sto||''})[p.st],p.co].filter(Boolean).join(', ');
+ $('d').innerHTML=`<button id="x" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="hd" style="clear:none">${av(p,'b')}<div><h2 id="dn">${E(p.n)}</h2><p class="note">${E(coh(p))}</p><p class="note">${conf(p)||'Not confirmed by the founder yet'}</p></div></div><h3>About</h3><p dir="auto">${E(p.h||'Not added yet')}</p>
+ <h3>Role</h3><p>${E(am(p)||'Not added yet')}</p>
+ ${st?`<h3>Right now</h3><p>${E(st)}</p>`:''}
+ <h3>Co-founder search</h3><p class="${p.l?'l':''}">${E(look(p)||(p.cf?'Not looking right now':'Not confirmed yet'))}</p>${p.l&&p.q?`<h3>What matters to them in a partner</h3><p dir="auto">${E(p.q)}</p>`:''}
+ ${p.s||p.a?`<h3>Skills and areas</h3><div class="t">${tags(p)}</div>`:''}${p.src=='bg'&&p.a?'<p class="note" style="margin-top:8px">Areas are based on their background.</p>':''}
+ <div class="act"><button class="btn p" id="dm">Message</button>${p.i?`<a class="btn" target="_blank" rel="noopener" href="${E(li||'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(p.n))}">${li?'LinkedIn':'Search on LinkedIn'}</a>`:''}${wd?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wd}">WhatsApp</a>`:'<button class="btn" id="wa">WhatsApp</button>'}</div>${p.e&&p.em?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.em)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
+ $('d').showModal();$('x').onclick=()=>$('d').close();
+ $('dm').onclick=()=>{$('d').close();chat(p.id);go('messages')};
+ if($('wa'))$('wa').onclick=()=>{if(!PH&&(!p.cf||own(p))){ask(()=>open(id));return}$('wn').textContent=p.n+' has no phone number here yet.'};
+}
+$('g').onclick=e=>{const b=e.target.closest('.c');if(b)open(b.dataset.id)};
+$('d').onclick=e=>{if(e.target==$('d'))$('d').close()};
+for(const i of['q','fs','fa','fc','fl','fso','fao','fco'])$(i).addEventListener('input',draw);
+$('clr').onclick=()=>{for(const i of['q','fs','fa','fc','fso','fao','fco'])$(i).value='';$('fl').checked=false;draw()};
+const ST={idea:'Exploring ideas',have:'Have an idea, no company yet',build:'Building a product',raised:'Raised funding',sell:'Selling to customers',job:'Working at a company',other:'Other'};
+$('st').innerHTML=opt(ST,'Choose a stage');
+const HP={vc:'VC / investing',acad:'Academia',iia:'Innovation Authority (IIA)',found:'Startup founder',corp:'Corporate',Other:'Other'};
+const OLD={grants:'Grants',inv:'Raising money',pilot:'Pilots and first customers',biz:'Business model and pricing',prod:'Product',tech:'Technology and R&D',legal:'Legal and patents',reg:'Regulation',hire:'Hiring and team',mkt:'Marketing and PR',intl:'Going international'};
+const PK={m:['I am',RO,'a role'],s:['My skills',SK,'a skill','skill'],a:['Areas of interest',AREAS,'an area','area'],r:['Roles I’m looking for',RO,'a role'],h:['Field',HP,'a field','field']};
+let S={m:[],s:[],a:[],r:[],h:[]},OT={m:'',r:'',s:'',a:'',h:''};
+const isO=v=>v=='Other'||v=='x',more=()=>{$('cow').hidden=$('pc').value!='0';$('stw').hidden=$('st').value!='other';$('ltw').hidden=$('pl').value!='2';$('pk-r').hidden=$('pl').value!='1'};
+function pick(k,foc){const[l,o,w,z='role']=PK[k];
+ $('pk-'+k).innerHTML=`<label>${l}<select id="add-${k}"><option value="">Add ${w}</option>${Object.entries(o).filter(([v])=>!S[k].includes(v)).map(([v,x])=>`<option value="${v}">${E(x)}</option>`).join('')}</select></label>${S[k].length?`<div class="chs">${S[k].map(v=>`<button type="button" class="ch" data-k="${k}" data-v="${v}" aria-label="Remove ${E(o[v])}">${E(o[v])}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}${S[k].some(isO)?`<label>Other ${z}<input id="ot-${k}" maxlength="60" value="${E(OT[k])}" placeholder="Type it here"></label>`:''}`;
+ if(foc)$(foc)?.focus()}
+for(const fm of['pf','af'])$(fm).addEventListener('change',e=>{const k=e.target.id.match(/^add-(.)$/)?.[1];if(k&&e.target.value){const v=e.target.value;S[k].push(v);pick(k,isO(v)?'ot-'+k:'add-'+k)}more();({pc:['0','ct'],st:['other','sto'],pl:['2','lt']})[e.target.id]?.reduce((v,i)=>e.target.value==v&&$(i).focus())});
+for(const fm of['pf','af'])$(fm).addEventListener('input',e=>{const k=e.target.id.match(/^ot-(.)$/)?.[1];if(k)OT[k]=e.target.value;$('ok').textContent=$('ao').textContent=''});
+for(const fm of['pf','af'])$(fm).addEventListener('click',e=>{const b=e.target.closest('.ch');if(b){S[b.dataset.k]=S[b.dataset.k].filter(x=>x!=b.dataset.v);pick(b.dataset.k,'add-'+b.dataset.k)}});
+let PIC='';
+const showPic=()=>{$('pp').innerHTML=av({n:$('pn').value,pic:PIC},'b');$('prm').hidden=!PIC;$('pfl').textContent=PIC?'Change picture':'Upload a picture'};
+const crop=async f=>{const u=URL.createObjectURL(f);try{const m=new Image();m.src=u;await m.decode();const z=Math.min(m.naturalWidth,m.naturalHeight),c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,360,360);x.drawImage(m,(m.naturalWidth-z)/2,(m.naturalHeight-z)/2,z,z,0,0,360,360);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(u)}};
+const pickPic=(i,m,set)=>$(i).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$(m).textContent='';try{set(await crop(f));$(m).textContent='Looks good. Save to keep it.'}catch{$(m).textContent='That picture couldn’t be opened. Try a JPG or PNG.'}};
+pickPic('pf1','pm1',x=>{PIC=x;showPic()});
+$('prm').onclick=()=>{PIC='';showPic();$('pfl').scrollIntoView({block:'nearest'});$('pm1').textContent='Picture removed. Save your profile to keep the change.'};
+const who=v=>{$('who').value=v=='new'||P().some(p=>p.id==v)?v:'new';put('eps-design-me',$('who').value)};
+const cohs=()=>{const m=Math.max(...P().flatMap(p=>p.c)),o=k=>Array.from({length:k},(_,i)=>i+1).filter(i=>i!=2).map(i=>`<option value="${i}">${i==1?'1 and 2':i}</option>`).join(''),f=$('fc').value,c=$('pc').value;$('fc').innerHTML='<option value="">All cohorts</option>'+o(m)+'<option value="0">Other</option>';$('fc').value=f;$('pc').innerHTML='<option value="">Choose your cohort</option>'+o(m+1)+'<option value="0">Other</option>';$('pc').value=c};
+const same=()=>$('who').value=='new'&&P().find(p=>p.n.toLowerCase()==$('pn').value.trim().toLowerCase());
+const exist=()=>{const p=same();$('ex').hidden=!p;if(p)$('exn').textContent=p.n+' is already in the directory ('+coh(p)+').'};
+$('pn').addEventListener('input',()=>{exist();if(!PIC)showPic()});$('exb').onclick=()=>{who(same().id);fill();$('pn').focus()};$('nwb').onclick=()=>{who('new');fill();$('pn').focus()};
+function fill(){const id=$('who').value,isN=id=='new',p=P().find(x=>x.id==id)||base({n:'',h:'',m:[],s:'',a:'',r:[],l:1,li:'',c:[]});
+ cohs();$('pn').value=p.n;PIC=p.pic;$('pm1').textContent='';showPic();$('pc').value=isN?'':p.c.at(-1);exist();$('nwb').hidden=isN;$('ph').value=p.h;$('st').value=p.st;$('co').value=p.co;$('pl').value=+p.l;$('ct').value=p.ct;$('sto').value=p.sto;$('lt').value=p.lt;$('li').value=p.li;$('wn1').value=p.wn;$('em').value=p.em;
+ $('pv').value=+p.v;S={m:[...p.m],s:[...p.s],a:[...p.a],r:[...p.r],h:S.h||[]};OT={h:OT.h||'',m:p.mo||'',r:p.ro||'',s:p.so||'',a:p.ao||''};Object.keys(PK).forEach(k=>pick(k));more();
+ $('sv').textContent=isN?'Create my profile':'Save my profile';$('rst').hidden=isN;$('rst').textContent=NEW.some(x=>x.id==id)?'Delete this profile':'Undo my changes';$('ok').textContent=''}
+$('pf').onsubmit=e=>{e.preventDefault();const id=$('who').value,isN=id=='new',say=(m,f)=>{$('ok').textContent=m;if(f)$(f).focus()};
+ const n=$('pn').value.trim(),c=$('pc').value,li=$('li').value.trim();
+ if(!n)return say('Please add your name.','pn');if(!c)return say('Please choose your cohort.','pc');
+ if(li&&!LI.test(li))return say('The LinkedIn link should start with https://www.linkedin.com/','li');
+ const v={cf:mon(),pic:PIC,h:$('ph').value.trim(),l:+$('pl').value,r:S.r,m:S.m,mo:OT.m.trim(),ro:OT.r.trim(),so:OT.s.trim(),ao:OT.a.trim(),sto:$('sto').value.trim(),lt:$('lt').value.trim(),ct:$('ct').value.trim(),s:S.s.join(''),a:S.a.join(''),st:$('st').value,co:$('co').value.trim(),li,wn:$('wn1').value.trim(),em:$('em').value.trim(),v:+$('pv').value,i:+!!li,w:+!!$('wn1').value.trim(),e:+!!$('em').value.trim()};
+ if(isN){const nid='n'+Date.now();NEW.push({id:nid,n,c:[+c],q:'',src:'new',...v});put('eps-design-new',NEW);who(nid);fill()}else{const o=P().find(x=>x.id==id);ed[id]={...v,n,c:o.c.at(-1)==+c?o.c:[+c]};put('eps-design-edits',ed);cohs()}
+ draw();cpShow();say(isN?'Your profile is ready. You’ll find your card in Find people.':'Saved. Your card is updated in Find people.')};
+$('rst').onclick=()=>{const id=$('who').value,k=NEW.some(x=>x.id==id);delete ed[id];put('eps-design-edits',ed);if(k){NEW=NEW.filter(x=>x.id!=id);put('eps-design-new',NEW);who('new')}fill();draw();cpShow();$('ok').textContent=k?'Profile deleted.':'Back to the original profile.'};
+let RS=0,RD='';
+const mine=()=>P().find(p=>p.id==$('who').value);
+const upd=o=>{const p=mine();if(!p)return;const k=NEW.find(x=>x.id==p.id);if(k){Object.assign(k,o);put('eps-design-new',NEW)}else{ed[p.id]={...(ed[p.id]||{}),...o};put('eps-design-edits',ed)}fill();draw()};
+function rem(){const p=mine(),n=p?p.n.split(/\s+/)[0]:'Dana',l=p?look(p):'Looking for: CEO';
+ $('tl').innerHTML=[['Every six months','First message'],['One week later, no answer','One more reminder'],['Another week, still no answer','The profile is hidden']].map(([a,b],i)=>`<li class="${i==RS&&!RD?'on':''}"${i==RS&&!RD?' aria-current="step"':''}><b>${b}</b>${a}</li>`).join('');
+ const B=(k,x,c='')=>`<button class="btn ${c}" type="button" data-r="${k}">${x}</button>`;
+ $('msg').innerHTML=RD=='yes'?`<p><b>Thanks, ${E(n)}!</b></p><p>Your card now says “Confirmed in ${conf({cf:mon()}).slice(13)}”. We’ll check again in six months.</p>`
+ :RD=='hide'?`<p><b>Done, ${E(n)}.</b></p><p>Your profile is hidden. Nothing was deleted, and you can show it again whenever you like.</p>`
+ :RS==2?`<p>Hi ${E(n)}, we didn’t hear back, so we’ve hidden your profile for now.</p><p>Nothing was deleted. Tap below to bring it back.</p>`
+ :`<p>Hi ${E(n)}${RS?', just a quick reminder':''}. Is your Epsilon profile still right?</p><p><b>${E(l||'Not looking for a co-founder')}</b></p>${RS?'<p>If we don’t hear from you in the next week, we’ll hide your profile. You can bring it back any time.</p>':'<p>One tap is enough.</p>'}`;
+ $('ract').innerHTML=RD=='yes'?B('again','Start the preview again'):RD=='hide'||RS==2?B('show','Show my profile again','p')+B('again','Start the preview again'):B('yes','Still right','p')+B('edit','Update my profile')+B('hide','Hide my profile')+B('next',RS?'Preview: still no answer':'Preview: no answer for a week');
+}
+$('ract').onclick=e=>{const k=e.target.dataset.r;if(!k)return;
+ if(k=='yes'||k=='show'){RD='yes';upd({cf:mon(),v:1})}if(k=='hide'){RD='hide';upd({v:0})}
+ if(k=='edit'){location.hash='profile';view('profile');scrollTo(0,0);return}
+ if(k=='next'){RS++;if(RS==2)upd({v:0})}if(k=='again'){RS=0;RD='';upd({v:1})}rem()};
+$('gor').onclick=()=>{RS=0;RD='';location.hash='reminder';view('reminder');scrollTo(0,0)};
+let AV=get('eps-design-adv',[]).map(p=>{const o=(p.h||[]).filter(x=>OLD[x]);return o.length?{...p,h:[...new Set([...p.h.filter(x=>!OLD[x]),'Other'])],ho:[p.ho,...o.map(x=>OLD[x])].filter(Boolean).join(', ')}:p}),AE='',AP='';
+const SA=[['Maya Sample','Partner at a climate investment fund','Invests in early climate startups. Happy to look at a first pitch deck.',['vc'],5],['Yossi Sample','Former grant reviewer','Can explain how Innovation Authority grants work and what reviewers look for.',['iia'],4],['Noa Sample','Professor of materials science','Works with founders who are turning lab research into a product.',['acad','found'],6]].map(([n,j,b,h,c],i)=>({id:'s'+i,n,j,b,h,c,sm:1}));
+/* ADVISORS: removed. While this is empty, the sample advisors above are shown. */
+const BA=[];
+const ADV=()=>{const L=[...AV,...BA.filter(p=>!AV.some(x=>x.id==p.id))];return L.length?L:SA},wa=x=>(x||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'972');
+const hl=p=>p.h.map(x=>x=='Other'?(p.ho||'Other'):HP[x]),ch=p=>p.c==='all'?'All cohorts':p.c?'Met cohort '+(p.c==1?'1 and 2':p.c):'';
+$('ah').innerHTML=opt(HP,'Any field');$('ac').innerHTML='<option value="">Not sure</option><option value="all">All cohorts</option>'+[1,3,4,5,6,7].map(c=>`<option value="${c}">${c==1?'1 and 2':c}</option>`).join('');
+function adv(){shw('aho',$('ah').value=='Other');const w=$('aq').value.toLowerCase().split(/\s+/).filter(Boolean),h=$('ah').value,R=ADV().filter(p=>(!h||(h=='Other'?(wd2('aho').length?has('aho',p.n,p.j,p.b,...hl(p)):p.h.includes(h)):p.h.includes(h)))&&w.every(x=>[p.n,p.j,p.b,...hl(p)].join(' ').toLowerCase().includes(x)));
+ $('an0').textContent=R.length+(R.length==1?' advisor':' advisors');$('as').textContent=ADV()!==SA?'':'These three are made-up examples. They disappear when you add your first real advisor.';
+ $('ag').innerHTML=R.map(p=>`<button type="button" class="c" data-id="${E(p.id)}"><span class="hd">${av(p)}<span><h3>${E(p.n)}</h3><span class="m">${E(p.j)}</span></span></span><span dir="auto" class="h">${E(p.b)}</span><span class="t">${hl(p).map(x=>`<span class="s">${E(x)}</span>`).join('')}</span>${ch(p)?`<span class="m">${ch(p)}</span>`:''}</button>`).join('')||'<p class="none">No advisor matches. Try another field or a broader word.</p>'}
+$('aq').addEventListener('input',adv);$('ah').addEventListener('input',adv);$('aho').addEventListener('input',adv);
+const openA=id=>{const p=ADV().find(x=>x.id==id);if(!p)return;const w=wa(p.w)||wa(BA.find(x=>x.id==p.id)?.w)||PH?.[p.id]||'',lk=!w&&BA.some(x=>x.id==p.id);
+ $('d').innerHTML=`<button id="x" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="hd">${av(p,'b')}<div><h2 id="dn">${E(p.n)}</h2><p class="note">${E(p.j)}</p><p class="note">${ch(p)}</p></div></div>${p.b?`<h3>About</h3><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere">${E(p.b)}</p>`:''}${p.h.length?`<h3>Field</h3><div class="t">${hl(p).map(x=>`<span class="s">${E(x)}</span>`).join('')}</div>`:''}
+ <div class="act">${w?`<a class="btn p" target="_blank" rel="noopener" href="https://wa.me/${w}">WhatsApp</a>`:p.sm?'<button class="btn p" data-s>WhatsApp</button>':lk?'<button class="btn p" id="wa">WhatsApp</button>':''}${LI.test(p.li||'')?`<a class="btn" target="_blank" rel="noopener" href="${E(p.li)}">LinkedIn</a>`:p.sm?'<button class="btn" data-s>LinkedIn</button>':''}${p.sm?'':'<button class="btn" id="ed">Edit</button>'}</div>${p.e?`<h3>Email</h3><p style="overflow-wrap:anywhere">${E(p.e)}</p>`:''}<p class="note" id="wn" role="status" style="margin-top:12px"></p>`;
+ $('d').showModal();$('x').onclick=()=>$('d').close();$('d').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>$('wn').textContent='This is a made-up advisor. On a real profile, this opens a chat or their LinkedIn page.');
+ if($('wa'))$('wa').onclick=()=>{if(!PH)ask(()=>openA(id));else $('wn').textContent=p.n+' has no phone number here yet.'};
+ if($('ed'))$('ed').onclick=()=>{$('d').close();aform(p);go('addadvisor')}};
+$('ag').onclick=e=>{const c=e.target.closest('.c');if(c)openA(c.dataset.id)};
+const showAP=()=>{$('ap').innerHTML=av({n:$('an').value,pic:AP},'b');$('arm').hidden=!AP;$('apl').textContent=AP?'Change picture':'Upload a picture';$('ad').hidden=!AV.some(x=>x.id==AE);$('aT').textContent=AE?'Edit advisor':'Add an advisor'};
+pickPic('apf','apm',x=>{AP=x;showAP()});$('arm').onclick=()=>{AP='';showAP();$('apm').textContent='Picture removed. Save to keep the change.'};$('an').addEventListener('input',()=>{if(!AP)showAP()});
+function aform(p={}){AE=p.id||'';AP=p.pic||'';for(const[i,k]of[['an','n'],['aj','j'],['ab','b'],['ac','c'],['al','li'],['aw','w'],['ae','e']])$(i).value=p[k]||'';S.h=[...(p.h||[])];OT.h=p.ho||'';pick('h');$('ao').textContent=$('apm').textContent='';showAP()}
+$('aa').onclick=()=>{aform();go('addadvisor')};$('ax').onclick=()=>go('advisors');
+$('ad').onclick=()=>{AV=AV.filter(x=>x.id!=AE);put('eps-design-adv',AV);$('aq').value=$('ah').value=$('aho').value='';go('advisors')};
+$('af').onsubmit=e=>{e.preventDefault();const n=$('an').value.trim(),li=$('al').value.trim();if(!n){$('ao').textContent='Please add a name.';$('an').focus();return}if(li&&!LI.test(li)){$('ao').textContent='The LinkedIn link should start with https://www.linkedin.com/';$('al').focus();return}
+ const c=$('ac').value,o={id:AE||'a'+Date.now(),n,j:$('aj').value.trim(),b:$('ab').value.trim(),c:c=='all'?c:+c||'',h:S.h,ho:OT.h.trim(),li,w:$('aw').value.trim(),e:$('ae').value.trim(),pic:AP};
+ AV=AV.some(x=>x.id==AE)?AV.map(x=>x.id==AE?o:x):[...AV,o];put('eps-design-adv',AV);$('aq').value=$('ah').value=$('aho').value='';go('advisors')};
+const small=async s=>{if(!s)return'';const m=new Image();m.src=s;await m.decode();const c=document.createElement('canvas');c.width=c.height=176;c.getContext('2d').drawImage(m,0,0,176,176);return c.toDataURL('image/jpeg',.72)};
+const mineList=()=>[...NEW,...AV];
+const cpShow=()=>{const L=mineList();$('cpw').hidden=!L.length;$('cpl').textContent=L.map(p=>p.n).join(', ')+'. Phone numbers and email addresses are left out.'};
+let CT='';const cpMake=async()=>{const f=async(p,k)=>{const{wn,em,w,e,...o}=p;return{k,...o,pic:await small(p.pic).catch(()=>'')}};CT='EPSILON PROFILES '+JSON.stringify([...await Promise.all(NEW.map(p=>f(p,'founder'))),...await Promise.all(AV.map(p=>f(p,'advisor')))])};
+$('cpb').onclick=async()=>{await cpMake();$('cpt').value=CT;$('cpt').hidden=false;try{await navigator.clipboard.writeText(CT);$('cpm').textContent='Copied. Now paste it into your message.'}catch{$('cpt').focus();$('cpt').select();$('cpm').textContent='Select all the text below, copy it, and paste it into your message.'}};
+let MS=get('eps-design-msgs',{}),CH='';
+const DANA={id:'sample',n:'Dana Sample',c:[0],ct:'Example conversation, not a real founder'},SM={me:0,x:'Hi! I saw on your profile that you know the energy market. I’m building a battery recycling startup and I’m looking for a co-founder. Free for a coffee next week?',d:''};
+const per=i=>i=='sample'?base(DANA):P().find(p=>p.id==i),log=i=>[...(i=='sample'?[SM]:[]),...(MS[i]||[])];
+const last=i=>MS[i]?.at(-1)?.d||'',when=d=>d?new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function msgs(){const L=[...new Set([...Object.keys(MS),...(CH?[CH]:[]),'sample'])].filter(per).sort((a,b)=>(b=='sample'?-1:a=='sample'?1:last(b)>last(a)?1:-1));
+ if(!L.includes(CH))CH='';const c=CH||L[0],p=per(c),G=log(c);
+ $('mb').classList.toggle('on',!!CH);
+ $('ml').innerHTML=L.map(i=>{const q=per(i),m=log(i).at(-1);return`<button type="button" class="mi" data-id="${E(i)}" aria-current="${i==c}">${av(q)}<span><b>${E(q.n)}</b><span class="m">${E(m?(m.me?'You: ':'')+m.x:'New conversation')}</span></span></button>`}).join('');
+ $('mh').innerHTML=av(p)+`<div><b>${E(p.n)}</b><div class="note">${E(coh(p))}</div></div>`;
+ $('lg').innerHTML=G.map(m=>`<div class="bu ${m.me?'me':''}" dir="auto">${E(m.x)}<small>${m.me?when(m.d)+', not delivered (prototype)':'Example message'}</small></div>`).join('')||`<p class="note" style="margin:0">Say who you are, what you’re working on and why you’re writing to ${E(p.n.split(/\s+/)[0])}.</p>`;
+ $('lg').scrollTop=1e6;$('mx').hidden=!MS[c];$('mf').dataset.id=c}
+const chat=i=>{CH=i;$('mt').value='';$('ms').textContent='';msgs()};
+$('ml').onclick=e=>{const b=e.target.closest('.mi');if(b)chat(b.dataset.id)};
+$('mk').onclick=()=>chat('');
+$('mf').onsubmit=e=>{e.preventDefault();const x=$('mt').value.trim(),c=$('mf').dataset.id;if(!x){$('ms').textContent='Write a message first.';$('mt').focus();return}
+ (MS[c]??=[]).push({me:1,x,d:new Date().toISOString()});put('eps-design-msgs',MS);chat(c);$('ms').textContent='Saved in this browser. In the live app, '+per(c).n.split(/\s+/)[0]+' would get it here, with an alert on WhatsApp.'};
+$('mx').onclick=()=>{delete MS[$('mf').dataset.id];put('eps-design-msgs',MS);chat('')};
+const go=v=>{location.hash=v;view(v);scrollTo(0,0)};
+function view(v){if(v=='join'){who('new');fill()}$('hT').textContent=v=='join'?'Create your profile':'My profile';
+ const k=v=='join'?'profile':['profile','messages','reminder','advisors','addadvisor'].includes(v)?v:'find';if(k=='reminder')rem();
+ for(const x of['find','profile','messages','reminder','advisors','addadvisor']){const X=x[0].toUpperCase()+x.slice(1);$(x).hidden=$('h'+X).hidden=x!=k;const b=$('n'+X);if(b)x==k||x=='find'&&/advisor/.test(k)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+ if(k=='messages')msgs();if(k=='profile')cpShow();if(k=='advisors')adv();if(k=='addadvisor')showAP()}
+document.querySelector('header').onclick=e=>{const v=e.target.dataset?.v;if(v)go(v)};
+addEventListener('hashchange',()=>{auto();view(location.hash.slice(1))});
+const F=['q','fs','fa','fc','fl','who','pn','pc','ph','st','co','pl','pv','li','wn1','em','ct','sto','lt','mt','aq','ah','an','aj','ab','ac','al','aw','ae','fso','fao','fco','aho'],hot=window.claude?.hot;
+hot?.snapshot(()=>({f:F.map(i=>$(i).type=='checkbox'?$(i).checked:$(i).value),S,OT,PIC,CH,AE,AP}));
+function start(d){who(get('eps-design-me','new'));if(d?.f&&d.S){who(d.f[5]);fill();F.forEach((i,k)=>{$(i).type=='checkbox'?$(i).checked=d.f[k]:$(i).value=d.f[k]});S=d.S;OT=d.OT;PIC=d.PIC||'';CH=d.CH||'';AE=d.AE||'';AP=d.AP||'';S.h??=[];OT.h??='';showPic();Object.keys(PK).forEach(k=>pick(k));more()}else fill();const v=location.hash.slice(1);if(d?.f&&v=='join'){view('profile');$('hT').textContent='Create your profile'}else view(v);draw()}
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
